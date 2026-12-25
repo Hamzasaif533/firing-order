@@ -264,6 +264,7 @@ struct EngineSpec {
 
     double mass = 1400, vmax = 260;              // vehicle
     int    gears = 6;
+    double cvt = 0;                              // belt and pulleys, no fixed gears: the tallest ratio, relative to vmax at the redline. Needs gears = 1
     double spread = 4.2, shiftTime = 0.22;       // first-to-top ratio spread; under 0.1 s = quick-shift
     double grip = 0.9;                           // tyre grip through the driven wheels, in g
     double squeal = 1.0;                         // tyre noise (0 on dirt)
@@ -325,7 +326,7 @@ public:
         beginShift(to);
         return Shift::Ok;
     }
-    Shift userShift(int dir) { userHold = 2.5; return shift(dir); }     // the automatic leaves the driver's choice alone for a bit
+    Shift userShift(int dir) { userHold = 2.5; stayNeutral = dir < 0; return shift(dir); }     // the automatic leaves the driver's choice alone for a bit
     void neutral() { if (gear || shifting) { queued = 0; beginShift(0); } }
     double gearRpm(int g) const { return wheel * ratio(g) * 60 / (2 * PI); }              // rpm the wheels would ask for
 
@@ -343,6 +344,7 @@ public:
     double rpm() const { return omega * 60 / (2 * PI); }
 
     double road = 0;             // tyres and wind, a fifth microphone signal written by step()
+    double startGain = 1;        // makes a start louder, for the level control in Studio
     bool   inCabin = false;      // set by the microphone: inside a car the hiss stays steady at any load
 
     // One simulation step. Fills the exhaust (stereo), intake and mechanical signals.
@@ -378,6 +380,8 @@ public:
         // Switched off and stopped: leftover pressure waves and the wind of a rolling car fade out.
         still = clampd(still + DT * (ignition || omega > 1 ? 10 : -1), 0, 1);
         exL *= still; exR *= still; in *= still; mech *= still; road *= still;
+        // Loud while cranking, then back to exactly 1 within 1.5 s of the starter letting go.
+        startGain = starter > 0 || catchT > 0 ? std::min(startLoud, startGain + DT * 60) : std::max(1.0, startGain - DT * (startLoud - 1) / 1.5);
     }
 
 private:
@@ -430,12 +434,15 @@ private:
     double air = 1, hush = 1, warm = 1, calm = 0.2, rush = 0, rushRef = 1, exDull = 1, exBright = 1, inDull = 1, inBright = 1;     // flow noise, see stepExhaust()
     double heat = 0.4, torqueLP = 0, peakTorque = 100;
     bool   ignition = false;
+    static constexpr double startLoud = 2.5;      // +8 dB
     bool   firstFuel = false;
     double catchT = 0, starter = 0, coasting = 0, fuelCut = 0, limitHold = 0;
     bool   settling = false;                      // from cranking until the revs are down or the gas is touched
     bool   limiting = false, overrun = false, cutSpark = false;
     bool   holdRpm = false;
     // gearbox and clutch
+    double belt = 0;                              // CVT: the ratio right now
+    bool   stayNeutral = false;                   // CVT: the driver picked neutral
     int    gear = 0, shiftFrom = 0, shiftTo = 0, queued = 0;
     bool   shifting = false, swapped = false, quick = false, locked = false, automatic = false, launchHold = false;
     double shiftT = 0, bite = 1, twist = 0, shaftT = 0, autoWait = 0, userHold = 0, matchedT = 0;
@@ -598,6 +605,7 @@ private:
     void gearbox() {
         alpha += ((omega - lastOmega) / DT - alpha) * DT * 70; lastOmega = omega;          // crank acceleration
         want = pedal; cutSpark = false;
+        if (spec.cvt > 0) slideBelt();
         double biteTo = 1, open = 0.045, close = 0.12;
         launchHold = spec.hasLaunch() && ignition && gear == 1 && !shifting
                      && brake > 0.35 && pedal > 0.75 && vel < 0.7;
@@ -642,11 +650,19 @@ private:
         } else tcHeld = tcCut = 0;
         want *= 1 - 0.8 * tcCut;
     }
+    // A CVT picks the revs from the pedal and slides its belt to hold them while the car speeds up.
+    void slideBelt() {
+        const double redW = spec.redline * 2 * PI / 60, tall = gTop * spec.cvt;
+        const double aim = redW * (0.22 + 0.64 * std::pow(pedal, 1.2) + 0.06 * pedal * std::min(1.0, vel / 35));
+        const double to = clampd(aim / std::max(vel, 0.1), tall, tall * spec.spread);
+        if (belt <= 0) belt = to;
+        belt = clampd(to, belt * (1 - 1.4 * DT), belt * (1 + 1.4 * DT));               // about 1.3 s from end to end
+    }
     void automaticShifts() {
         if (autoWait > 0) { autoWait -= DT; return; }
         const double red = spec.redline, r = rpm();
         if (!ignition || r < spec.idle * 0.7) return;
-        if (gear == 0) { if (pedal > 0.03) shift(+1); return; }
+        if (gear == 0) { if (pedal > 0.03 && !(spec.cvt > 0 && stayNeutral)) shift(+1); return; }
         const double up = std::max(spec.idle * 1.8, red * (0.29 + 0.685 * pedal));
         const double down = red * std::max(0.17 + 0.55 * pedal, brake > 0.1 ? 0.32 + 0.34 * brake : 0.0);
         if (gear < spec.gears && locked && pedal > 0.02 && r > up && std::fabs(slip) < 0.25) shift(+1);
@@ -1019,6 +1035,7 @@ private:
     // ---- crankshaft, clutch, gearbox, car -----------------------------------------------
     double ratio(int g) const {
         if (g <= 0) return 0;
+        if (spec.cvt > 0) return belt;
         if (spec.gears == 1) return gTop;
         double u = static_cast<double>(spec.gears - g) / (spec.gears - 1);
         return gTop * std::pow(spec.spread, std::pow(u, 1.12));
@@ -1502,6 +1519,19 @@ static std::vector<EngineSpec> makeEngines() {
         s.grip = 0.65;
     });
 
+    add("Toyota Corolla 2015", "1.8 L 2ZR-FE commuter four, 132 hp, CVT gearbox", [](EngineSpec& s) {
+        // Fires 1-3-4-2. A short manifold leads straight into the catalytic converter.
+        s.cyl = layout(even(4), {0}, {0.32, 0.27, 0.33, 0.26});
+        s.litres = 1.798; s.boreStroke = 0.912; s.compression = 10.0; s.rodRatio = 1.66; s.idle = 700; s.redline = 6400; s.inertia = 0.13;
+        s.breath = 1.20; s.evo = 140; s.evc = 374; s.ivo = 346; s.ivc = 592;    // 234 and 246 degree cams
+        s.friction = 0.75; s.headerDia = 0.042;
+        s.exhaust = {{0.15, 0.100, 3500, 0.88}, {1.7, 0.054, 6500, 0.96}, {0.50, 0.160, 2200, 0.92}, {0.30, 0.054, 6500, 0.97}};
+        s.steep = 0.7; s.crackle = 0.05; s.runnerLen = 0.46; s.plenum = 3.5;
+        s.inLevel = 0.45; s.mechLevel = 0.20;
+        s.mass = 1290; s.vmax = 220; s.gears = 1; s.cvt = 0.55; s.spread = 6.2;    // the LE: ratios 2.48 to 0.40
+        s.grip = 0.60;                             // front-wheel drive on all-season tyres
+    });
+
     return list;
 }
 
@@ -1575,7 +1605,7 @@ public:
             const double g = std::pow(lvl / 0.9, -0.55) * 0.24;
             gain += 0.002 * (std::min(g, 1.6) - gain);
             const double fade = fade0 + (fade1 - fade0) * n / frames;
-            L *= gain * vol * fade * 1.15; R *= gain * vol * fade * 1.15;
+            L *= gain * vol * fade * 1.15 * e.startGain; R *= gain * vol * fade * 1.15 * e.startGain;
             out[2 * n]     = static_cast<float>(limit(L));
             out[2 * n + 1] = static_cast<float>(limit(R));
         }
@@ -1647,7 +1677,7 @@ public:
                 if (tp > 9) next();
                 break;
             case 6: gas = 0; if (tp > 1.0) { next(); if (tm.gear < s.gears) e.shift(+1); } break;     // lift
-            case 7: gas = 0.25; if (tp > 1.8) { next(); e.shift(-1); } break;    // cruise
+            case 7: gas = 0.25; if (tp > 1.8) { next(); if (s.cvt <= 0) e.shift(-1); } break;    // cruise
             case 8:                                                              // drop a gear and go again
                 gas = 1.0;
                 if (tp > 1.9 || (tp > 0.5 && tm.rpm > s.redline * 0.985)) next();
@@ -2049,7 +2079,7 @@ static int runInteractive() {
             if (cmdAuto) { cmdAuto = false; driver.reset(); if (!autoOn) running->neutral(); }
         }
         if (autoOn) driver.drive(*running, frames / static_cast<double>(RATE));
-        else { running->setThrottle(thrCmd); running->setBrake(brakeCmd); running->setClutch(clutchCmd); running->setAutomatic(autoGear); }
+        else { running->setThrottle(thrCmd); running->setBrake(brakeCmd); running->setClutch(clutchCmd); running->setAutomatic(autoGear || running->spec.cvt > 0); }
         running->setTraction(traction);
 
         if (next) {                                       // fade the old engine out, the new one in
@@ -2110,6 +2140,7 @@ static int runInteractive() {
                 else { armed = true; autoOn = false; latched = 0; std::lock_guard<std::mutex> l(mx); cmdShift = 1 - seen.gear; }
             }
             else if (k == 'a') { autoOn = !autoOn; armed = false; std::lock_guard<std::mutex> l(mx); cmdAuto = true; }
+            else if (k == 'g' && specs[current].cvt > 0) say("A CVT is always automatic: E for drive, Q for neutral");
             else if (k == 'g') { autoGear = !autoGear; say(autoGear ? "Automatic gearbox: just use the gas and brake" : "Manual gearbox: E shifts up, Q shifts down"); }
             else if (k == 't') { traction = !traction; say(traction ? "Traction control on" : "Traction control off: expect wheelspin"); }
             else if (k == 'c') studio.mic = (studio.mic + 1) % 3;
@@ -2170,11 +2201,11 @@ static int runInteractive() {
         std::snprintf(line, sizeof line, "  %+6.2f g    ", std::fabs(t.g) < 0.005 ? 0.0 : t.g);
         put(line + gMeter(t.g, 54));
         put("  gas   " + bar(t.throttle, 26) + "   brake " + bar(t.brake, 12) + "   clutch " + bar(1 - t.clutch, 8));
-        std::string g = s.propeller ? "prop" : (t.gear == 0 ? "N" : std::to_string(t.gear));
+        std::string g = s.propeller ? "prop" : (t.gear == 0 ? "N" : s.cvt > 0 ? "D" : std::to_string(t.gear));
         std::snprintf(line, sizeof line, "  gear \x1b[1m%-4s\x1b[0m  %3.0f km/h   %4.0f kW   %5.0f Nm   manifold %4.2f bar", g.c_str(), t.kmh, t.kw, t.nm, t.map * 1.013);
         put(line);
         std::snprintf(line, sizeof line, "  \x1b[38;5;245mgearbox\x1b[0m %s   \x1b[38;5;245mtraction\x1b[0m %s   \x1b[38;5;245mmic\x1b[0m %s   \x1b[38;5;245mvolume\x1b[0m %.0f%%",
-                      s.propeller ? "none" : (autoOn ? "auto-drive" : autoGear ? "automatic" : "manual"), traction ? "on" : "off", micName(studio.mic), studio.volume * 100);
+                      s.propeller ? "none" : (autoOn ? "auto-drive" : s.cvt > 0 ? "CVT" : autoGear ? "automatic" : "manual"), traction ? "on" : "off", micName(studio.mic), studio.volume * 100);
         put(line);
         const char* doing = armed ? "\x1b[1;38;5;214mlaunch control: press W to go\x1b[0m"
                           : t.launch ? "\x1b[1;38;5;214mlaunch control: let go of the brake\x1b[0m"

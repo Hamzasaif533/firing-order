@@ -5,9 +5,9 @@
 <title>Firing Order</title>
 <meta name="claude:search" content="Engines you can drive in the browser, with sound simulated live and no samples. Pick an engine, start it, then use the keyboard, a gamepad or on-screen pedals for gas, brake and gears, with launch control. Every engine is drawn as a moving 3D cutaway, black on white like a technical print, with pistons, crankshaft, valves and exhaust pulses in the real firing order: V8, V10, V12, boxer, radial, rotary, diesel and more. An engine sound simulator or rev simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Drive 22 engines in your browser. Every sound is simulated live, and every engine is a moving 3D cutaway.">
+<meta name="description" content="Drive 23 engines in your browser. Every sound is simulated live, and every engine is a moving 3D cutaway.">
 <meta property="og:title" content="Firing Order">
-<meta property="og:description" content="Drive 22 engines in your browser. Every sound is simulated live, and every engine is a moving 3D cutaway.">
+<meta property="og:description" content="Drive 23 engines in your browser. Every sound is simulated live, and every engine is a moving 3D cutaway.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hamzasaif533.github.io/firing-order/">
 <meta property="og:image" content="https://hamzasaif533.github.io/firing-order/preview.png">
@@ -129,6 +129,7 @@ dialog::backdrop{background:var(--veil)}
   #say{min-height:22px;font-size:13px}#drive{padding-bottom:6px}
   #pads{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#pads button,#pads [data-hold]{grid-column:auto;order:0;min-height:50px;padding:6px 10px;gap:5px}#pads span,#pads [data-hold] span{font-size:14px}
 }
+@media(max-width:340px),(max-height:500px) and (min-width:500px) and (max-width:740px){#nums{gap:4px 9px;font-size:11px}#nums b{font-size:21px}}      /* room for 14,000 rpm at 299 km/h */
 @media(pointer:coarse),(max-width:740px){.keys{display:none}}
 </style>
 </head>
@@ -211,10 +212,10 @@ dialog::backdrop{background:var(--veil)}
     <p id="say" role="status"></p>
     <div id="pads">
       <button id="engine" class="start" data-do="ignition"><span>Start</span></button>
-      <button data-do="down"><span>Shift down</span></button>
+      <button data-do="down"><span id="down">Shift down</span></button>
       <button data-hold="s"><span>Brake</span><i class="fill" aria-hidden="true"></i></button>
       <button data-hold="w"><span>Gas</span><i class="fill" aria-hidden="true"></i></button>
-      <button data-do="up"><span>Shift up</span></button>
+      <button data-do="up"><span id="up">Shift up</span></button>
     </div>
   </section>
 </main>
@@ -237,7 +238,7 @@ $('burst').setAttribute('d', Array.from({ length: 16 }, (_, i) => { const p = (r
 
 // ---- state ------------------------------------------------------------------
 let current = 0, mic = 0, latched = 0, blipUntil = 0, armed = false, best = 0;
-let automatic = false, auto = false, traction = true, tunnel = false, oval = false, flying = 0;
+let neutral = false, automatic = false, auto = false, traction = true, tunnel = false, oval = false, flying = 0;
 let note = '', noteUntil = 0, sent = '';
 const held = new Set();                                     // keys and on-screen pedals held down: w, s, space
 let pad = { gas: 0, brake: 0, clutch: false, was: [] };
@@ -293,7 +294,7 @@ function send() {
   const now = performance.now();
   const gas = armed ? 1 : Math.max(held.has('w') ? 1 : 0, pad.gas, latched, now < blipUntil ? 0.85 : 0);
   const brake = armed ? 0.85 : Math.max(held.has('s') ? 0.85 : 0, pad.brake);
-  const v = [gas, brake, held.has('space') || pad.clutch ? 1 : 0, +automatic, +traction];
+  const v = [gas, brake, held.has('space') || pad.clutch ? 1 : 0, +(automatic || engines[current].cvt), +traction];
   if (String(v) !== sent && engine) { sent = String(v); post('controls', ...v); }
 }
 
@@ -361,10 +362,10 @@ function saveRecording() {
 
 // ---- what the keys and buttons do ------------------------------------------------------
 function choose(i) {
-  current = (i + engines.length) % engines.length; latched = 0; armed = false; best = 0;
+  current = (i + engines.length) % engines.length; latched = 0; armed = false; best = 0; neutral = false;
   const e = engines[current];
   $('blurb').textContent = e.blurb;
-  $('name').textContent = e.name;
+  $('name').textContent = e.name; $('up').textContent = e.cvt ? 'Drive' : 'Shift up'; $('down').textContent = e.cvt ? 'Neutral' : 'Shift down';
   $('mesh').setAttribute('aria-label', `${e.name}, cut open and turning`); picture.set(e); picture.reset(); seen = '';
   post('select', current, ...e.levels, 1);
   try { localStorage.setItem('engine', e.name); } catch {}
@@ -372,7 +373,7 @@ function choose(i) {
 function shift(dir) {
   if (engines[current].propeller) return say('This engine turns a propeller: there are no gears');
   if (auto) act.auto();
-  armed = false; post('shift', dir);
+  armed = false; neutral = dir < 0; post('shift', dir);
 }
 const act = {
   ignition() { armed = false; post('ignition'); },
@@ -388,7 +389,7 @@ const act = {
   },
   prev() { choose(current - 1); }, next() { choose(current + 1); },
   pick() { held.clear(); $('find').value = ''; filter(); $('picker').showModal(); $('find').focus(); $('list').children[current].scrollIntoView({ block: 'center' }); },
-  automatic() { automatic = !automatic; say(automatic ? 'Automatic gearbox: just use the gas and brake' : 'Manual gearbox: E shifts up, Q shifts down'); },
+  automatic() { if (engines[current].cvt) return say('A CVT is always automatic: just use the gas and brake'); automatic = !automatic; say(automatic ? 'Automatic gearbox: just use the gas and brake' : 'Manual gearbox: E shifts up, Q shifts down'); },
   auto() { auto = !auto; armed = false; latched = 0; post('auto', +auto); if (!auto) say('You have the pedals'); },
   traction() { traction = !traction; say(traction ? 'Traction control on' : 'Traction control off: expect wheelspin'); },
   speed() { real = !real; say(real ? 'Real speed: too fast for a screen to show every stroke' : 'Slowed down, in proportion to the revs'); },
@@ -536,7 +537,7 @@ function draw(dt, gone) {
   apart = clamp(apart + (taken ? dt : -dt) / 0.9, 0, 1);
   const m = sit(dt, e), key = [current, apart, angle.toFixed(1), gasNow.toFixed(2), alive.toFixed(2), m.roll.toFixed(2), m.pitch.toFixed(2), m.x.toFixed(1), m.y.toFixed(1)].join();
   if (key !== seen && plate.w) { seen = key; picture.draw({ ...m, ...colours, apart: apart * apart * (3 - 2 * apart), side: plate.w < 560 ? 34 : 120, angle, on: alive * (real ? 0.4 : 1), gas: gasNow, spin, sway: 9 * Math.sin(sway), w: plate.w, h: plate.h, dpr: plate.k }); label(); }
-  show('gear', e.propeller ? 'P' : String(t.gear || 'N'));
+  show('gear', e.propeller ? 'P' : t.gear && e.cvt ? 'D' : String(t.gear || 'N'));
   revs(e);
 }
 
@@ -598,7 +599,8 @@ function status() {
   if (Math.abs(t.slip) > 0.3 && t.kmh > 1) return t.slip > 0 ? 'Wheelspin' : 'Wheels locking';
   if (t.tc) return 'Traction control';
   if (e.propeller) return 'Hold the gas to spin the propeller';
-  if (t.gear === 0) return automatic ? 'Hold the gas to drive off' : 'Rev it, or shift into first';
+  if (t.gear === 0 && e.cvt && neutral) return 'In neutral: rev it, or press Drive to go';
+  if (t.gear === 0) return automatic || e.cvt ? 'Hold the gas to drive off' : 'Rev it, or shift into first';
   if (!automatic && t.gear < e.gears && t.rpm > e.redline * 0.93) return 'Shift up';
   return oval ? 'Listening from beside the track' : '';
 }
@@ -611,7 +613,7 @@ function frame(now) {
   show('g', (Math.abs(t.g) < 0.005 ? 0 : t.g).toFixed(2)); show('best', best.toFixed(2)); show('mic', mics[mic]); show('say', status());
   for (const [k, v] of [['w', t.gas], ['s', t.brake]]) { fill(fills[k], v); fills[k].parentNode.classList.toggle('down', v > 0.02 && held.has(k)); }
   fill($('meter'), $('volume').value / 1.5); show('rpm', Math.round(t.rpm).toLocaleString('en'));
-  press('tunnel', tunnel); press('oval', oval); press('record', !!rec); press('automatic', automatic); press('auto', auto); press('traction', traction); press('speed', real); press('dark', document.documentElement.classList.contains('dark')); press('launch', armed);
+  press('tunnel', tunnel); press('oval', oval); press('record', !!rec); press('automatic', automatic || engines[current].cvt); press('auto', auto); press('traction', traction); press('speed', real); press('dark', document.documentElement.classList.contains('dark')); press('launch', armed);
   $('flyby').classList.toggle('on', !!ctx && ctx.currentTime < flying);
   $('engine').lastElementChild.textContent = t.running ? 'Stop' : 'Start'; $('engine').classList.toggle('start', !t.running);
   $('record').lastElementChild.textContent = rec ? 'Stop' : 'Record';

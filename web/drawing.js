@@ -127,6 +127,7 @@ const LAYOUT = {
   '1.9 TDI': { ...ROW, order: FOUR, cams: 1, intake: 'back', exhaust: 'turbo', turbo: 0.85, diesel: 2 },
   'Street Triple': { ...ROW, v: [14], order: inline(0, 1, 2), cams: 2, intake: 'trumpets', exhaust: 'headers' },
   '2.0 TSI EA888': { ...ROW, order: FOUR, cams: 2, intake: 'rail', exhaust: 'turbo', turbo: 0.95, mid: 1, coils: 1 },
+  'Toyota Corolla 2015': { ...ROW, order: FOUR, cams: 2, chain: 1, coils: 1, intake: 'curl', exhaust: 'headers', cat: 1 },
   'VW Type 1 Flat-four': { ...FLAT, v: [90, -90], order: [[0, 0], [1, 1], [1, 0], [0, 1]], fins: 1, pushrods: 4, intake: 'beetle', exhaust: 'headers', extra: 'shroud' },
 };
 function guess(e) {                                        // an engine this file does not know yet
@@ -193,7 +194,7 @@ function build(e) {
     for (const z of new Set(row.flatMap(c => c.lobes.map(q => q.z)))) { const middle = at(rotX(first.b), [0, y, z]), front = x0 - 0.1;
       part([bar(front, x1 - 0.1, 0.05), prism(cog(18, 0.24, 0.04), 0.07, front), ...row.flatMap(c => c.lobes.filter(q => q.z === z).map(q => lobe(q.a, 0.13, q.x)))], s => mul(move(0, middle[1], middle[2]), rotX(s.angle / 2 * RAD)), { name: 'Camshaft', mark: [row[0].x + 0.4, 0, 0], apart: up(first, 3.4) });
       still.push([middle[1], middle[2], 0.24]); } }
-  if (L.cams) { for (const side of vee ? [1, -1] : [0]) fixed.push(belt([[0, 0, 0.13], ...still.filter(c => !side || Math.sign(c[1]) === side)], x0 - 0.1, 0.05, 0.035)); group('Timing belt', [-1.1, 0, 0]); part([prism(cog(12, 0.14, 0.03), 0.07, x0 - 0.1)], crank, { apart: [-1.1, 0, 0] }); }
+  if (L.cams) { for (const side of vee ? [1, -1] : [0]) fixed.push(belt([[0, 0, 0.13], ...still.filter(c => !side || Math.sign(c[1]) === side)], x0 - 0.1, 0.05, 0.035)); group(L.chain ? 'Timing chain' : 'Timing belt', [-1.1, 0, 0]); part([prism(cog(12, 0.14, 0.03), 0.07, x0 - 0.1)], crank, { apart: [-1.1, 0, 0] }); }
 
   // pushrods and rockers: from one cam in the middle (1), at the side of a V-twin (2), from a ring (3), or under a flat engine (4)
   function pushrod(c, vx, x, open, tip, middle) {
@@ -224,7 +225,8 @@ function build(e) {
   const E = L.exhaust;
   if (E === 'headers') for (const bank of new Set(cyl.map(c => c.bank))) { const row = cyl.filter(c => c.bank === bank).sort((a, b) => a.k - b.k), o = row[0].out, low = ahead(row[0], o, L.boxer ? -0.1 : -0.75, 1.15), end = [x1 + 0.75, low[1], low[2]];
     row.forEach((c, i) => { const a = port(c, o), b = ahead(c, o, 0.12, 0.95), g = (i - (row.length - 1) / 2) * 0.13; pipe(c, [a, [b[0] + 0.05, b[1], b[2]], [c.x + 0.45, lerp(b[1], end[1], 0.75) + g, lerp(b[2], end[2], 0.75)], [max(c.x + 0.9, x1 - 0.1), end[1] + g, end[2]], end], 0.13); });
-    pipe(row[0], [end, add(end, [0.35, 0, 0]), add(end, [0.9, -0.05, 0])], [0.2, 0.24, 0.24], { open: L.muffler ? 0 : 1, rings: 0 });
+    pipe(row[0], [end, add(end, [0.35, 0, 0]), add(end, [L.cat ? 2 : 0.9, -0.05, 0])], L.cat ? 0.17 : [0.2, 0.24, 0.24], { open: L.muffler ? 0 : 1, rings: 0 });
+    if (L.cat) { fixed.push(...place(chain(move(end[0] + 0.3, end[1], end[2]), ALONG), lathe([[0, 0], [0.18, 0], [0.38, 0.22], [0.38, 0.95], [0.18, 1.17], [0, 1.17]], 28))); group('Catalytic converter', add(away(row[0]), [1.2, 0, 0])); }
     if (L.muffler) pipe(row[0], [[x1 + 2.2, low[1], o * 0.45], [x1 + 2.5, low[1], o * 0.45], [x1 + 2.8, low[1] + 0.05, o * 0.45]], 0.2, { open: 1, rings: 0 }); }
   if (L.muffler) { const c = cyl[0], q = ahead(c, c.out, -0.75, 1.15), z = abs(q[2]) + 0.25; fixed.push(...place(chain(move(x1 + 1.9, q[1], -z), rotX(PI / 2)), lathe([[0, 0], [0.36, 0], [0.42, 0.08], [0.42, 2 * z - 0.08], [0.36, 2 * z], [0, 2 * z]], 28))); group('Silencer', [1.4, 0, 0]); }
   if (E === 'zoomies') for (const c of cyl) { const a = port(c, c.out), b = ahead(c, c.out, 0.15, 1.0); pipe(c, [a, b, add(b, [0.35, 0.25, c.out * 0.35]), add(b, [0.75, 1.0, c.out * 0.55])], [0.13, 0.13, 0.14, 0.16], { open: 1.1 }); }
@@ -249,6 +251,8 @@ function build(e) {
     for (const c of cyl) { const a = port(c, -c.out); fixed.push(tube([a, add(a, [0, 0.12, -c.out * 0.05]), [c.x, y + 0.15, c.out * 0.75]], 0.13, { rings: 0 })); } }
   if (I === 'back') { const y = deck + 1.0, z = -1.3; fixed.push(tube([[x0 + 0.1, y, z], [x0 + 0.3, y, z], [x1 - 0.3, y, z], [x1 - 0.1, y, z]], [0.12, 0.2, 0.2, 0.14], { rings: 3 })); for (const c of cyl) fixed.push(tube([local(c, -0.23, deck + 0.3, -0.6), [c.x - 0.23, y - 0.35, -1.0], [c.x - 0.1, y, z]], 0.11, { rings: 1 })); over[1] += 0.6; over[2] = -1.9; }      // on the far side, above the exhaust
   if (I === 'rail') { const y = deck + 0.98, z = 1.3; fixed.push(prism([[y - 0.22, z - 0.2], [y + 0.18, z - 0.26], [y + 0.26, z + 0.1], [y + 0.05, z + 0.3], [y - 0.22, z + 0.22]], x1 - x0 - 0.5), bar(x0 - 0.15, x0 + 0.3, 0.17, y, z, 22)); for (const c of cyl) fixed.push(tube([port(c, 1), [c.x, deck + 0.24, 0.9], [c.x, y - 0.12, z]], 0.13, { rings: 0 })); }
+  if (I === 'curl') { const y = deck + 1.5, z = 0.95; fixed.push(tube([[x0 + 0.1, y, z], [x0 + 0.3, y, z], [x1 - 0.3, y, z], [x1 - 0.1, y, z]], [0.16, 0.27, 0.27, 0.16], { n: 16, rings: 0 }), bar(x0 - 0.3, x0 + 0.2, 0.18, y, z, 22));      // long runners that curl up and over
+    for (const c of cyl) { const a = port(c, 1); fixed.push(tube([a, [c.x, a[1] + 0.05, 1.05], [c.x, deck + 0.5, 1.6], [c.x, y - 0.35, 1.85], [c.x, y + 0.1, 1.6], [c.x, y + 0.1, z + 0.1]], 0.14, { rings: 0 })); } over[0] += 3.2; over[1] += 0.7; }
   if (I === 'log') { const y = L.boxer ? deck * 0.6 : deck + 0.62, z = L.boxer ? 0 : 1.05; fixed.push(tube([[x0 + 0.1, y, z], [x0 + 0.3, y, z], [x1 - 0.3, y, z], [x1 - 0.1, y, z]], L.boxer ? [0.2, 0.32, 0.32, 0.2] : [0.12, 0.22, 0.22, 0.14], { rings: 3 })); for (const c of cyl) { const a = L.boxer ? local(c, 0, deck + 0.2, -c.out * 0.6) : port(c, 1); fixed.push(tube(L.boxer ? [a, add(a, [0, 0.35, 0]), [c.x, y + 0.1, c.out * 0.9], [c.x, y, c.out * 0.2]] : [a, [c.x, a[1] + 0.02, 0.85], [c.x, y - 0.1, z]], 0.12, { rings: 1 })); } }
   if (I === 'plenum') { const y = deck * cos(cyl[0].b) + 0.75; fixed.push(tube([[x0 + 0.05, y, 0], [x0 + 0.3, y, 0], [x1 - 0.3, y, 0], [x1 - 0.05, y, 0]], [0.28, 0.42, 0.42, 0.28], { n: 18 }), bar(x0 - 0.35, x0 + 0.1, 0.24, y, 0, 24)); for (const c of cyl) { const a = port(c, -c.out); fixed.push(tube([a, add(a, [0, 0.2, -c.out * 0.05]), [c.x, y - 0.1, c.out * 0.3]], 0.14, { rings: 1 })); } }
   if (I === 'carb') { const y = deck * 0.71 + 0.55; for (const c of cyl) { const a = port(c, -c.out); fixed.push(tube([a, [c.x * 0.85, y - 0.15, c.out * 0.32], [c.x * 0.45, y, 0]], 0.14, { rings: 1 })); } fixed.push(box(0, y + 0.1, 0, 1.3, 0.22, 0.75), box(0, y + 0.36, 0, 0.8, 0.32, 0.6), ...place(move(0, y + 0.52), lathe([[0, 0], [0.35, 0], [0.35, 0.06], [0.92, 0.06], [0.92, 0.12], [0.86, 0.12], [0.86, 0.36], [0.92, 0.36], [0.92, 0.42], [0.12, 0.46], [0.12, 0.52], [0, 0.52]], 40))); }

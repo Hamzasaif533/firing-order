@@ -18,10 +18,10 @@ x._initialize();
 const text = p => { const b = Buffer.from(x.memory.buffer, p); return b.toString('utf8', 0, b.indexOf(0)); };
 const doubles = (p, n) => [...new Float64Array(x.memory.buffer, p, n)];
 const engines = Array.from({ length: x.fo_count() }, (_, i) => {
-  const [redline, idle, gears, propeller, launch, cycle, n, boreStroke, rodRatio, evo, evc, ivo, ivc, blades, propGear, turbo] = doubles(x.fo_spec(i), 16);
-  const c = doubles(x.fo_spec(i), 16 + 2 * n).slice(16);
+  const [redline, idle, gears, propeller, launch, cycle, n, boreStroke, rodRatio, evo, evc, ivo, ivc, blades, propGear, turbo, cvt] = doubles(x.fo_spec(i), 17);
+  const c = doubles(x.fo_spec(i), 17 + 2 * n).slice(17);
   return {
-    name: text(x.fo_name(i)), blurb: text(x.fo_blurb(i)), redline, idle, gears, propeller: !!propeller, launch: !!launch, cycle, boreStroke, rodRatio, evo, evc, ivo, ivc, blades, propGear, turbo: !!turbo,
+    name: text(x.fo_name(i)), blurb: text(x.fo_blurb(i)), redline, idle, gears, propeller: !!propeller, launch: !!launch, cycle, boreStroke, rodRatio, evo, evc, ivo, ivc, blades, propGear, turbo: !!turbo, cvt: !!cvt,
     cylinders: Array.from({ length: n }, (_, k) => [c[2 * k], c[2 * k + 1]]), levels: doubles(x.fo_levels(i), 3),
   };
 });

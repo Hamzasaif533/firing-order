@@ -6,7 +6,7 @@ Engines you can drive from your terminal or your browser. Every sound is simulat
 
 ![A V12 cut open, turning in its real firing order](media/engine.gif)
 
-This is a version of [Firing Order by Meenic](https://github.com/Meenic/firing-order) with a website added: 22 engines, each drawn as a moving cutaway that reacts to what you press.
+This is a version of [Firing Order by Meenic](https://github.com/Meenic/firing-order) with a website added: 23 engines, each drawn as a moving cutaway that reacts to what you press.
 
 ## The website
 
@@ -30,9 +30,9 @@ It works on a phone too, upright or on its side:
 
 <img src="media/phone.png" alt="The website on a phone, driving the Air-cooled Flat-six" width="300">
 
-### All 22 engines
+### All 23 engines
 
-![Cutaway drawings of all 22 engines](media/engines.png)
+![Cutaway drawings of all 23 engines](media/engines.png)
 
 ## The terminal version
 
@@ -51,7 +51,7 @@ The same engines run in a terminal. Get your system's file from the [latest rele
 | | Keys |
 |---|---|
 | **Pedals** | `W` or `↑` gas, `S` or `↓` brake, `Space` or `V` clutch, `B` blips the throttle, `0`-`9` hold it at a set position, from closed to full |
-| **Gears** | `E`, `→` or `X` up, `Q`, `←` or `Z` down, `G` automatic gearbox |
+| **Gears** | `E`, `→` or `X` up, `Q`, `←` or `Z` down, `G` automatic gearbox. The Toyota Corolla has a CVT with no gears to change: up is drive, down is neutral |
 | **Engine** | `[` `]` change engine, `Enter` or `I` starts and stops it, `L` launch control |
 | **Sound** | `C` moves the microphone (outside, engine bay, cabin), `+` `-` volume, `R` records to a WAV file |
 | **Other** | `A` drives itself, `T` traction control, `Esc` quit |

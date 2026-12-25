@@ -23,13 +23,13 @@ EXPORT(fo_name)  const char* fo_name(int i)  { return specs()[i].name.c_str(); }
 EXPORT(fo_blurb) const char* fo_blurb(int i) { return specs()[i].blurb.c_str(); }
 EXPORT(fo_mic_name) const char* fo_mic_name(int m) { return micName(m); }
 // redline, idle, gears, propeller, launch control, cycle in degrees, cylinders, then for the drawing: bore/stroke, rod/stroke,
-// valve timing, propeller blades and gear, turbo. Then the angle and bank of each cylinder.
+// valve timing, propeller blades and gear, turbo, CVT. Then the angle and bank of each cylinder.
 EXPORT(fo_spec) const double* fo_spec(int i) {
     const EngineSpec& s = specs()[i];
     int n = 0;
     for (double x : {s.redline, s.idle, static_cast<double>(s.gears), s.propeller ? 1.0 : 0.0, s.hasLaunch() ? 1.0 : 0.0,
                      s.kind == Kind::Rotary ? 1080.0 : s.kind == Kind::TwoStroke ? 360.0 : 720.0, static_cast<double>(s.cyl.size()),
-                     s.boreStroke, s.rodRatio, s.evo, s.evc, s.ivo, s.ivc, static_cast<double>(s.propBlades), s.propGear, s.blown == Blown::Turbo ? 1.0 : 0.0}) info[n++] = x;
+                     s.boreStroke, s.rodRatio, s.evo, s.evc, s.ivo, s.ivc, static_cast<double>(s.propBlades), s.propGear, s.blown == Blown::Turbo ? 1.0 : 0.0, s.cvt > 0 ? 1.0 : 0.0}) info[n++] = x;
     for (const CylSpec& c : s.cyl) { if (n > 62) break; info[n++] = c.fireDeg; info[n++] = c.bank; }
     return info;
 }
