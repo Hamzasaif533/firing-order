@@ -37,7 +37,8 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:6px 
 .fig{position:relative}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
 #ring{flex:1;min-height:230px}
 #mesh{cursor:grab;touch-action:pan-y}#mesh:active{cursor:grabbing}
-#hint{position:absolute;right:0;bottom:8px;font-size:12px;line-height:1;pointer-events:none}
+#hint,#scale{position:absolute;right:0;bottom:8px;font-size:12px;line-height:1;pointer-events:none}
+#scale{right:auto;left:0}
 #info{border-top:2px solid;padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px clamp(24px,4vw,60px);align-items:end}
 h1{font-size:clamp(25px,3.1vw,42px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
 .row{display:flex;flex-wrap:wrap;gap:0 14px;margin:4px -6px 0}
@@ -104,7 +105,7 @@ dialog::backdrop{background:#fffc}
 </header>
 <main>
   <section id="plate">
-    <div class="fig" id="ring"><canvas id="mesh" role="img" aria-label="The engine, cut open and turning"></canvas><p id="hint">Drag to turn</p></div>
+    <div class="fig" id="ring"><canvas id="mesh" role="img" aria-label="The engine, cut open and turning"></canvas><p id="hint">Drag to turn</p><p id="scale"></p></div>
     <div id="info">
       <div>
         <h1 id="name"></h1>
@@ -128,6 +129,7 @@ dialog::backdrop{background:#fffc}
       <button id="automatic" data-do="automatic" aria-pressed="false">Automatic</button>
       <button id="auto" data-do="auto" aria-pressed="false">Self-drive</button>
       <button id="traction" data-do="traction" aria-pressed="true">Traction</button>
+      <button id="speed" data-do="speed" aria-pressed="false">Real speed</button>
     </div>
     <h2>Sound</h2>
     <div class="options">
@@ -742,6 +744,7 @@ const act = {
   automatic() { automatic = !automatic; say(automatic ? 'Automatic gearbox: just use the gas and brake' : 'Manual gearbox: E shifts up, Q shifts down'); },
   auto() { auto = !auto; armed = false; latched = 0; post('auto', +auto); if (!auto) say('You have the pedals'); },
   traction() { traction = !traction; say(traction ? 'Traction control on' : 'Traction control off: expect wheelspin'); },
+  speed() { real = !real; say(real ? 'Real speed: too fast for a screen to show every stroke' : 'Slowed down, in proportion to the revs'); },
   mic() { mic = (mic + 1) % mics.length; post('mic', mic); },
   tunnel() { tunnel = !tunnel; wet.gain.setTargetAtTime(tunnel ? 0.9 : 0, ctx.currentTime, 0.15); },
   flyby, oval: toggleOval, record,
@@ -749,7 +752,7 @@ const act = {
   louder() { volume(0.1); }, softer() { volume(-0.1); },
 };
 function volume(by) { $('volume').value = +$('volume').value + by; post('volume', +$('volume').value); say(`Volume ${Math.round($('volume').value * 100)}%`, 1.5); }
-const silent = new Set(['pick', 'prev', 'next', 'automatic', 'traction', 'mic']);      // work without starting the engine
+const silent = new Set(['pick', 'prev', 'next', 'automatic', 'traction', 'mic', 'speed']);      // work without starting the engine
 async function run(name) {
   if (!engine) {                                            // the first key or click brings the engine to life
     if (silent.has(name)) return act[name]();
@@ -833,7 +836,7 @@ function gamepad() {
 
 // ---- the two figures: the engine at work, and the revs as a halftone ------------------------------
 const INK = '#161616', PAPER = '#fff', TAU = 2 * Math.PI, FONT = '"IBM Plex Mono",ui-monospace,Consolas,monospace';
-let needle = 0, angle = 0, spin = 0, gasNow = 0, alive = 0, sway = 0, seen = '';
+let real = false, needle = 0, angle = 0, spin = 0, gasNow = 0, alive = 0, sway = 0, seen = '';
 const sheet = (id, fit) => { const s = { el: $(id), w: 0, h: 0, k: 1, drawn: '' };
   new ResizeObserver(() => { s.k = Math.max(1, devicePixelRatio || 1); s.w = s.el.clientWidth; s.h = s.el.clientHeight; s.el.width = s.w * s.k; s.el.height = s.h * s.k; fit?.(s); s.drawn = seen = ''; }).observe(s.el);
   return s; };
@@ -865,15 +868,16 @@ function sit(dt, e) {
   return { roll: clamp(mount.roll[0], -9, 9) + shake * 0.25 * Math.sin(clock * 71), pitch: clamp(mount.pitch[0], -7, 7), x: mount.x[0] + shake * Math.sin(clock * 83), y: clamp(mount.y[0], -12, 12) + shake * Math.sin(clock * 97 + 1) };
 }
 
-function draw(dt) {
+function draw(dt, gone) {
   const e = engines[current], share = clamp(t.rpm / e.redline, 0, 1.1), ease = Math.min(1, dt * 8);
   needle += (t.rpm - needle) * Math.min(1, dt * 30); if (Math.abs(t.rpm - needle) < 1) needle = t.rpm;
-  angle += 360 * dt * 1.9 * share ** 0.75 * (still.matches ? 0.25 : 1);      // slowed down so you can follow it: at most about two turns a second
+  const slow = real ? 1 : still.matches ? 160 : 40;          // one scale for every engine and every speed, so the motion is always in proportion
+  angle += 6 * t.rpm * gone / slow; show('scale', real ? 'Real speed' : `Slowed ${slow}\u00d7`);
   spin += dt * (1 + 9 * gasNow) * Math.min(1, share * 4);
   gasNow += (t.gas - gasNow) * ease; alive += (+!!t.running - alive) * ease; if (alive < 0.01) alive = 0;
   if (alive && !still.matches) sway += dt * 0.35;
   const m = sit(dt, e), key = [current, angle.toFixed(1), gasNow.toFixed(2), alive.toFixed(2), m.roll.toFixed(2), m.pitch.toFixed(2), m.x.toFixed(1), m.y.toFixed(1)].join();
-  if (key !== seen && plate.w) { seen = key; picture.draw({ ...m, angle, on: alive, gas: gasNow, spin, sway: 9 * Math.sin(sway), w: plate.w, h: plate.h, dpr: plate.k }); }
+  if (key !== seen && plate.w) { seen = key; picture.draw({ ...m, angle, on: alive * (real ? 0.4 : 1), gas: gasNow, spin, sway: 9 * Math.sin(sway), w: plate.w, h: plate.h, dpr: plate.k }); }
   show('gear', e.propeller ? 'P' : String(t.gear || 'N'));
   revs(e);
 }
@@ -922,14 +926,14 @@ function status() {
 }
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  gamepad(); send(); roll(dt); draw(dt);
+  const gone = (now - last) / 1000, dt = Math.min(0.1, gone); last = now;
+  gamepad(); send(); roll(dt); draw(dt, gone);
   if (t.running && t.g > best) best = t.g;
   show('kmh', t.kmh.toFixed(0)); show('kw', Math.max(0, t.kw).toFixed(0)); show('nm', (Math.round(t.nm) || 0).toString()); show('bar', t.map.toFixed(2));
   show('g', (Math.abs(t.g) < 0.005 ? 0 : t.g).toFixed(2)); show('best', best.toFixed(2)); show('mic', mics[mic]); show('say', status());
   for (const [k, v] of [['w', t.gas], ['s', t.brake]]) { fill(fills[k], v); fills[k].parentNode.classList.toggle('down', v > 0.02 && held.has(k)); }
   fill($('meter'), $('volume').value / 1.5); show('rpm', Math.round(t.rpm).toLocaleString('en'));
-  press('tunnel', tunnel); press('oval', oval); press('record', !!rec); press('automatic', automatic); press('auto', auto); press('traction', traction); press('launch', armed);
+  press('tunnel', tunnel); press('oval', oval); press('record', !!rec); press('automatic', automatic); press('auto', auto); press('traction', traction); press('speed', real); press('launch', armed);
   $('flyby').classList.toggle('on', !!ctx && ctx.currentTime < flying);
   $('engine').lastElementChild.textContent = t.running ? 'Stop' : 'Start'; $('engine').classList.toggle('start', !t.running);
   $('record').lastElementChild.textContent = rec ? 'Stop' : 'Record';
