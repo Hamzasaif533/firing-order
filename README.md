@@ -1,14 +1,34 @@
 # Firing Order
 
-Engines you can drive from your terminal. Every sound is simulated live in C++, with no audio samples and no third-party libraries.
+Engines you can drive from your terminal or your browser. Every sound is simulated live in C++, with no audio samples and no third-party libraries.
 
-![The dashboard while driving the Grand Prix V10](media/screenshot.png)
+**[Drive one in your browser](https://hamzasaif533.github.io/firing-order/)** (turn your sound on)
 
-**Demo** (starts muted, so turn the sound on):
+![A V12 cut open, turning in its real firing order](media/engine.gif)
 
-https://github.com/user-attachments/assets/c129a128-d1ea-4307-b74f-1c260fe7c5c6
+This is a version of [Firing Order by Meenic](https://github.com/Meenic/firing-order) with a website added: 22 engines, each drawn as a moving cutaway that reacts to what you press.
 
-## Download
+## The website
+
+![The website while driving the Grand Tourer V12](media/website.png)
+
+Press **Start**, then hold **Gas**. The engine leans when you give it gas, dips when you brake, and kicks when you change gear. Drag the drawing to look around it.
+
+**More** holds the rest: launch control, automatic gearbox, self-drive, microphone positions, a tunnel, flybys, recording, more readouts and the list of keys.
+
+![The More panel, with driving and sound options, readouts and keys](media/more.png)
+
+It works on a phone too:
+
+<img src="media/phone.png" alt="The website on a phone, driving the Air-cooled Flat-six" width="300">
+
+### All 22 engines
+
+![Cutaway drawings of all 22 engines](media/engines.png)
+
+## The terminal version
+
+The same engines run in a terminal. These downloads are Meenic's original, so they differ a little from this version; to get this one, [build it yourself](#build-it-yourself).
 
 Get your system's file from the [latest release](https://github.com/Meenic/firing-order/releases/latest) and unpack it.
 
@@ -24,17 +44,29 @@ Get your system's file from the [latest release](https://github.com/Meenic/firin
 
 | | Keys |
 |---|---|
-| **Pedals** | `W` or `↑` gas, `S` or `↓` brake, `V` clutch, `Space` blips the throttle, `0`-`9` hold it at a set position, from closed to full |
-| **Gears** | `X` up, `Z` down, `G` automatic gearbox |
-| **Engine** | `←` `→` change engine, `E` ignition |
+| **Pedals** | `W` or `↑` gas, `S` or `↓` brake, `Space` or `V` clutch, `B` blips the throttle, `0`-`9` hold it at a set position, from closed to full |
+| **Gears** | `E`, `→` or `X` up, `Q`, `←` or `Z` down, `G` automatic gearbox |
+| **Engine** | `[` `]` change engine, `Enter` or `I` starts and stops it, `L` launch control |
 | **Sound** | `C` moves the microphone (outside, engine bay, cabin), `+` `-` volume, `R` records to a WAV file |
-| **Other** | `A` drives itself, `T` traction control, `Q` quit |
+| **Other** | `A` drives itself, `T` traction control, `Esc` quit |
 
-**Launch control:** in first gear, hold the brake and the gas together, then let go of the brake. Most of the cars and bikes have it.
+**Launch control:** at a standstill, press `L`, then `W` to go. Or in first gear, hold the brake and the gas together, then let go of the brake. Most of the cars and bikes have it.
 
 **The g-meter** fills to the right when the car speeds up and to the left when it brakes.
 
-**On Linux and macOS**, use a terminal that reports key releases, such as kitty, Ghostty or foot. WezTerm can too, once you set [`config.enable_kitty_keyboard = true`](https://wezterm.org/config/lua/config/enable_kitty_keyboard.html). Others work, but the pedals are less precise and you can't hold two at once, so there is no launch control.
+**On Linux and macOS**, use a terminal that reports key releases, such as kitty, Ghostty or foot. WezTerm can too, once you set [`config.enable_kitty_keyboard = true`](https://wezterm.org/config/lua/config/enable_kitty_keyboard.html). Others work, but the pedals are less precise and you can't hold two at once, so use `L` for launch control.
+
+## Build the website
+
+It is the same simulation, compiled to WebAssembly, with a page that works with a keyboard, a gamepad or a touch screen. Building it needs [Node](https://nodejs.org) and [Zig](https://ziglang.org/download/):
+
+```sh
+node web/build.mjs path/to/zig
+```
+
+That makes one file, `build/web/index.html`. Open it, or put it on any web host that uses https.
+
+The driving keys are the same, and follow [keir.is/revving](https://keir.is/revving). A few others differ: `C` lists the engines, `M` moves the microphone, `Y` is traction control, `T` drives through a tunnel, and `F` and `O` let you hear the car from beside the track, once or lap after lap.
 
 ## The engines
 
@@ -42,7 +74,7 @@ Get your system's file from the [latest release](https://github.com/Meenic/firin
 |---|---|
 | **V engines** | Muscle V8, Exotic V10, Grand Tourer V12 |
 | **Sixes, fives and fours** | Turbo Straight-six, Rally Five-cylinder, 1.9 TDI |
-| **Bikes and oddballs** | Superbike Four, Twin-rotor Rotary, Fart Engine |
+| **Bikes and oddballs** | Superbike Four, Twin-rotor Rotary, Two-stroke Dirt Bike |
 | **Heavy and airborne** | Semi-truck Diesel, Radial Aircraft, Fighter-plane V12 |
 
 Run `./firing-order --list` to see them all.
@@ -99,8 +131,8 @@ Want it in the project? See [CONTRIBUTING.md](CONTRIBUTING.md). What's planned n
 
 ## How it was made
 
-Claude Opus 5.6 wrote and tested the original code from my prompts and feedback. It can't hear, so it tuned the sound by measuring it: harmonics, idle speed, rev times and noise.
+Claude Opus 5.6 wrote and tested the original code from Meenic's prompts and feedback, and this website from mine. It can't hear, so it tuned the sound by measuring it: harmonics, idle speed, rev times and noise.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The original project is by [Meenic](https://github.com/Meenic/firing-order).

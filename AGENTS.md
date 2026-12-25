@@ -10,7 +10,8 @@ Read [README.md](README.md) for what it does and how to build it, and
 ## Keep it simple
 
 - All the code is in `firing-order.cpp`, split into 12 numbered sections. New
-  code goes in the section it belongs to.
+  code goes in the section it belongs to. The browser version in `web/` includes that
+  file and adds only the page and its sound output.
 - No third-party libraries and no audio samples. That is the point of the project.
 - It has to build and run on Windows, Linux and macOS.
 - The dashboard fits in 80 x 24 and has room for 30 engines. A 31st needs pages.
@@ -31,7 +32,7 @@ steps. The rest of this file still applies.
 
 New ideas go on the roadmap, not into the current branch. Bugs go in GitHub Issues.
 
-Commits and pull request titles look like `feat: add fart engine and g-meter`:
+Commits and pull request titles look like `feat: add 2.0 TSI EA888 engine`:
 a type, then a short summary in lower case.
 
 ## Testing
@@ -39,7 +40,8 @@ a type, then a short summary in lower case.
 Always:
 
 - It builds without warnings. The commands are in the README; add `-Wall -Wextra`.
-- `./firing-order --test` passes for every engine.
+- `./firing-order --test` passes for every engine. For the browser version, so does
+  `node web/test.mjs build/web/engine.wasm`.
 
 When the sound code changes:
 
@@ -55,7 +57,8 @@ When the dashboard or keys change, run it live and check that it still fits in
 ## Adding an engine
 
 - Add it at the end of `makeEngines()`, so the other engines keep their numbers.
-- Nothing else needs a change: the README only names a few examples.
+- Nothing else needs a change: the README only names a few examples. The browser version
+  guesses a drawing from the cylinders; for a better one, add it to `LAYOUT` in `web/drawing.js`.
 
 ## Other people's pull requests
 

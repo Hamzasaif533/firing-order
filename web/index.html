@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Firing Order</title>
+<meta name="claude:search" content="Engines you can drive in the browser, with sound simulated live and no samples. Pick an engine, start it, then use the keyboard, a gamepad or on-screen pedals for gas, brake and gears, with launch control. Every engine is drawn as a moving 3D cutaway, black on white like a technical print, with pistons, crankshaft, valves and exhaust pulses in the real firing order: V8, V10, V12, boxer, radial, rotary, diesel and more. An engine sound simulator or rev simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#161616;--paper:#fff;--faint:#d4d4d4;--dots:radial-gradient(circle,var(--ink) 1px,#0000 1.3px) 0 50%/6px 4px repeat-x;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='12'%3E%3Cpath d='M0 0h4l5 6-5 6H0l5-6z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font:500 14px/1.4 "IBM Plex Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;text-transform:uppercase;display:flex;flex-direction:column;overflow-x:clip}
+h1,p,dl,dd{margin:0}
+a{color:inherit;text-underline-offset:3px}
+button,input,kbd,small{font:inherit;color:inherit}
+button{background:none;border:0;border-radius:0;min-height:44px;padding:4px 6px;cursor:pointer;text-transform:inherit;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{text-decoration:underline;text-underline-offset:4px}
+button:active,button.on{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+kbd{font-weight:600}
+svg{display:block;flex:none;fill:var(--ink);stroke:none}
+button[aria-pressed]:not(#pads *)::before{content:"";display:inline-block;width:10px;height:10px;border:1.5px solid;margin-right:7px}
+button[aria-pressed=true]:not(#pads *)::before{background:currentColor}
+header,main{width:100%;max-width:1320px;margin-inline:auto;padding-inline:max(16px,2.5vw)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;padding-block:8px 0}
+header strong{margin-right:auto;font-size:17px;font-weight:600;display:flex;align-items:center;gap:9px}
+#vol{display:flex;align-items:center;gap:9px;min-height:44px}
+#vol span{position:relative;width:90px;height:12px}
+#vol input{position:absolute;inset:-16px 0;width:100%;height:44px;margin:0;opacity:0;cursor:pointer}
+#vol span:focus-within{outline:2px solid var(--ink);outline-offset:4px}
+.fill{display:block;height:12px;-webkit-mask:var(--chev) 0 0/9px 12px repeat-x;mask:var(--chev) 0 0/9px 12px repeat-x;background:linear-gradient(90deg,currentColor var(--v,0%),color-mix(in srgb,currentColor 20%,transparent) 0)}
+main{flex:1;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:6px clamp(20px,3vw,44px)}
+.open main{grid-template-columns:minmax(0,1fr) 330px}
+#plate{display:flex;flex-direction:column}
+.fig{position:relative}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#ring{flex:1;min-height:230px}
+#mesh{cursor:grab;touch-action:pan-y}#mesh:active{cursor:grabbing}
+#hint{position:absolute;right:0;bottom:8px;font-size:12px;line-height:1;pointer-events:none}
+#info{border-top:2px solid;padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px clamp(24px,4vw,60px);align-items:end}
+h1{font-size:clamp(25px,3.1vw,42px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
+.row{display:flex;flex-wrap:wrap;gap:0 14px;margin:4px -6px 0}
+#nums{display:flex;align-items:baseline;gap:4px 28px;white-space:nowrap}
+#nums b{font-size:38px;line-height:1.05;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#nums p:first-child{flex:1}
+#tone{height:74px;margin-top:6px}
+#moreless{margin-right:-6px}
+#more{overflow-y:auto;scrollbar-width:thin;height:0;min-height:100%;border-left:2px solid;padding-left:18px}
+#more[hidden]{display:none}
+#more h2{margin:14px 0 4px;padding-bottom:4px;border-bottom:1.5px solid;font:inherit;font-weight:600}#more>h2:first-child{margin-top:4px}
+#more .help{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;font-size:12.5px;text-transform:none}
+#more .small{margin-top:8px;font-size:12.5px;text-transform:none}
+#read{font-size:14px}
+#read div{display:flex;align-items:center;gap:9px;line-height:1.7;white-space:nowrap}
+#read dt{flex:1;display:flex;align-items:center;gap:9px}
+#read dt::after{content:"";flex:1;height:4px;background:var(--dots)}
+#read dd{font-weight:600}#read small{font-weight:500;display:inline-block;width:4ch}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.options button{text-align:left;min-height:38px;padding-inline:2px}
+#drive{grid-column:1/-1;position:sticky;bottom:0;background:var(--paper);padding-bottom:8px;z-index:1}
+#say{min-height:30px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:600;text-align:center}
+#pads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#pads button{min-height:66px;padding:9px 12px;border:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:7px;touch-action:none;text-decoration:none}
+#pads button:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+#pads span{font-size:17px;font-weight:600}
+#pads .fill{width:100%;max-width:108px}
+#pads .start,#pads .down{background:var(--ink);color:var(--paper)}
+dialog{border:1.5px solid var(--ink);padding:18px;width:min(900px,calc(100vw - 24px));height:min(84vh,780px);background:var(--paper);color:var(--ink);text-transform:uppercase;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#fffc}
+#find{flex:1;background:none;border:0;min-height:44px;font-size:16px;text-transform:inherit}
+#find:focus-visible{outline:0}#find::placeholder{color:#666;opacity:1}
+#list{overflow-y:auto;flex:1;padding-top:6px}
+#list button{display:grid;grid-template-columns:21ch minmax(0,1fr);gap:12px;width:100%;text-align:left;white-space:normal;align-items:center;padding:4px 8px;border-bottom:1px solid var(--faint)}
+#list button:hover{box-shadow:inset 0 0 0 1.5px var(--ink);text-decoration:none}
+#list span{font-weight:600}#list small{font-size:13px;text-transform:none}
+#list [hidden]{display:none}
+@media(max-width:1000px){
+  .open main{grid-template-columns:minmax(0,1fr) 300px}.open #info{grid-template-columns:minmax(0,1fr)}.open #blurb{display:none}
+  #pads span{font-size:15px}
+}
+@media(max-width:740px){
+  header{gap:0 10px}#vol{font-size:0}#vol span{width:81px}
+  #ring{min-height:200px}
+  #info{grid-template-columns:minmax(0,1fr);border:0;padding:0;gap:8px}h1{font-size:24px}#info .row{justify-content:space-between;margin-top:0}
+  #nums{gap:4px 16px}#nums b{font-size:30px}#tone{height:62px}
+  .open main{grid-template-columns:minmax(0,1fr)}.open #plate{display:none}      /* the panel takes the page, the pedals stay */
+  #more{height:auto;min-height:0;overflow:visible;border:0;padding:0}
+  #pads{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  #pads button{grid-column:span 2;min-height:50px;padding:6px 10px}
+  #pads [data-hold]{grid-column:span 3;min-height:74px;order:1}#pads [data-hold] span{font-size:18px}
+  #list button{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media(max-width:360px){#vol span{width:54px}#pads button{padding-inline:6px}#pads span{font-size:13px}}
+@media(pointer:coarse),(max-width:740px){.keys{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg width="22" height="22" viewBox="-11 -11 22 22" aria-hidden="true"><path id="burst"/></svg>Firing Order</strong>
+  <label id="vol" for="volume">Volume <span><i id="meter" class="fill" aria-hidden="true"></i><input id="volume" type="range" min="0" max="1.5" step="0.05" value="0.8"></span></label>
+  <button id="moreless" aria-expanded="false" aria-controls="more">More</button>
+</header>
+<main>
+  <section id="plate">
+    <div class="fig" id="ring"><canvas id="mesh" role="img" aria-label="The engine, cut open and turning"></canvas><p id="hint">Drag to turn</p></div>
+    <div id="info">
+      <div>
+        <h1 id="name"></h1>
+        <p id="blurb"></p>
+        <div class="row">
+          <button data-do="prev">Prev</button>
+          <button data-do="next">Next</button>
+          <button data-do="pick" id="all">All engines</button>
+        </div>
+      </div>
+      <div>
+        <div id="nums"><p><b id="rpm">0</b> rpm</p><p><b id="kmh">0</b> km/h</p><p>Gear <b id="gear">N</b></p></div>
+        <div class="fig" id="tone"><canvas id="halftone" role="img" aria-label="Rev counter: the dots grow up to the current revs"></canvas></div>
+      </div>
+    </div>
+  </section>
+  <aside id="more" aria-label="More" hidden>
+    <h2>Driving</h2>
+    <div class="options">
+      <button id="launch" data-do="launch" aria-pressed="false">Launch</button>
+      <button id="automatic" data-do="automatic" aria-pressed="false">Automatic</button>
+      <button id="auto" data-do="auto" aria-pressed="false">Self-drive</button>
+      <button id="traction" data-do="traction" aria-pressed="true">Traction</button>
+    </div>
+    <h2>Sound</h2>
+    <div class="options">
+      <button id="tunnel" data-do="tunnel" aria-pressed="false">Tunnel</button>
+      <button id="oval" data-do="oval" aria-pressed="false">Oval</button>
+      <button id="record" data-do="record" aria-pressed="false"><span>Record</span></button>
+      <button id="flyby" data-do="flyby">Flyby</button>
+      <button id="micro" data-do="mic">Mic: <span id="mic">Outside</span></button>
+    </div>
+    <h2>Readouts</h2>
+    <dl id="read">
+      <div><dt>Power</dt><dd><span id="kw">0</span> <small>kW</small></dd></div>
+      <div><dt>Torque</dt><dd><span id="nm">0</span> <small>Nm</small></dd></div>
+      <div><dt>Manifold</dt><dd><span id="bar">1.01</span> <small>bar</small></dd></div>
+      <div><dt>Acceleration</dt><dd><span id="g">0.00</span> <small>g</small></dd></div>
+      <div><dt>Best pull</dt><dd><span id="best">0.00</span> <small>g</small></dd></div>
+    </dl>
+    <div class="keys">
+      <h2>Keyboard</h2>
+      <div class="help">
+        <span><kbd>Enter</kbd> start, stop</span><span><kbd>W</kbd> <kbd>S</kbd> gas, brake</span>
+        <span><kbd>E</kbd> <kbd>Q</kbd> shift up, down</span><span><kbd>Space</kbd> clutch</span>
+        <span><kbd>B</kbd> blip the gas</span><span><kbd>0</kbd> to <kbd>9</kbd> hold the gas</span>
+        <span><kbd>L</kbd> launch</span><span><kbd>G</kbd> automatic</span>
+        <span><kbd>A</kbd> self-drive</span><span><kbd>Y</kbd> traction</span>
+        <span><kbd>T</kbd> tunnel</span><span><kbd>O</kbd> oval</span>
+        <span><kbd>R</kbd> record</span><span><kbd>F</kbd> flyby</span>
+        <span><kbd>M</kbd> microphone</span><span><kbd>+</kbd> <kbd>-</kbd> volume</span>
+        <span><kbd>[</kbd> <kbd>]</kbd> change engine</span><span><kbd>C</kbd> all engines</span>
+      </div>
+      <p class="small">The arrow keys drive too.</p>
+      <h2>Gamepad</h2>
+      <p class="small">Triggers for gas and brake, bumpers shift, X clutch, A start.</p>
+    </div>
+    <h2>About</h2>
+    <p class="small">Every sound is simulated live in C++, with no samples. <a href="https://github.com/Hamzasaif533/firing-order">Source on GitHub</a>, based on <a href="https://github.com/Meenic/firing-order">Firing Order by Meenic</a>. Controls after <a href="https://keir.is/revving">keir.is/revving</a>, look after <a href="https://x.com/jshguo/status/2132043851322032410">Micrographics by Joshua Guo</a>.</p>
+  </aside>
+  <section id="drive">
+    <p id="say" role="status"></p>
+    <div id="pads">
+      <button id="engine" class="start" data-do="ignition"><span>Start</span></button>
+      <button data-do="down"><span>Shift down</span></button>
+      <button data-hold="s"><span>Brake</span><i class="fill" aria-hidden="true"></i></button>
+      <button data-hold="w"><span>Gas</span><i class="fill" aria-hidden="true"></i></button>
+      <button data-do="up"><span>Shift up</span></button>
+    </div>
+  </section>
+</main>
+<dialog id="picker" aria-label="All engines">
+  <div class="top"><input id="find" type="text" placeholder="Filter: V8, turbo, diesel" aria-label="Filter engines" autocomplete="off" spellcheck="false"><button id="close">Close</button></div>
+  <div id="list"></div>
+</dialog>
+<script id="worklet" type="text/plain">/*WORKLET*/</script>
+<script>/*DRAWING*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script id="wasm" type="text/plain">/*WASM*/</script>
+<script>
+{
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)');
+const { engines, mics } = JSON.parse($('data').textContent);
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+// ---- print marks ------------------------------------------------------------------------------
+$('burst').setAttribute('d', Array.from({ length: 16 }, (_, i) => { const p = (r, a) => [r * Math.cos(a), r * Math.sin(a)].map(n => n.toFixed(1)), a = i * Math.PI / 8; return `M${p(4, a)}L${p(10.5, a - 0.1)} ${p(10.5, a + 0.1)}z`; }).join(''));
+
+// ---- state ------------------------------------------------------------------
+let current = 0, mic = 0, latched = 0, blipUntil = 0, armed = false, best = 0;
+let automatic = false, auto = false, traction = true, tunnel = false, oval = false, flying = 0;
+let note = '', noteUntil = 0, sent = '';
+const held = new Set();                                     // keys and on-screen pedals held down: w, s, space
+let pad = { gas: 0, brake: 0, clutch: false, was: [] };
+// in the order of fo_telemetry()
+const names = ['rpm', 'gas', 'brake', 'clutch', 'map', 'kmh', 'kw', 'nm', 'slip', 'g', 'gear', 'running', 'limiter', 'launch', 'tc', 'slipping'];
+let t = Object.fromEntries(names.map(n => [n, 0])); t.map = 1.013;
+const say = (s, seconds = 4) => { note = s; noteUntil = performance.now() + seconds * 1000; };
+
+// ---- sound --------------------------------------------------------------------
+let ctx, engine, tap, wet, delay, level, pan, dull, booting, rec = null;
+const post = (...m) => engine && engine.port.postMessage(m);
+
+async function boot() {                                     // browsers allow sound only after a key or a click
+  if (booting) { if (ctx && ctx.state !== 'running') ctx.resume(); return booting; }
+  return booting = (async () => {
+    try {
+      ctx = new AudioContext({ sampleRate: 48000, latencyHint: 0.03 });
+      ctx.resume();
+      // A page opened from disk may only load data: addresses, and some web hosts only allow blob: ones.
+      const code = $('worklet').textContent;
+      await ctx.audioWorklet.addModule('data:text/javascript,' + encodeURIComponent(code))
+        .catch(() => ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))));
+      const wasm = Uint8Array.from(atob($('wasm').textContent), c => c.charCodeAt(0));
+      engine = new AudioWorkletNode(ctx, 'engine', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm, engine: current, levels: engines[current].levels } });
+      engine.onprocessorerror = () => say('The sound engine stopped. Reload the page to restart it.', 1e6);
+      engine.port.onmessage = ({ data }) => {
+        if (data === 'too fast') { knock(-40, 60); return say('Too fast for that gear: it would over-rev the engine'); }
+        names.forEach((n, i) => t[n] = data[i]);
+      };
+      // engine -> tunnel echo -> distance (delay, loudness, dullness, direction) -> speakers
+      const room = ctx.createConvolver(), n = ctx.sampleRate * 2.4, echo = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = echo.getChannelData(c); let z = 0; for (let i = 0; i < n; i++) { z += 0.35 * (Math.random() * 2 - 1 - z); d[i] = z * Math.exp(-i / ctx.sampleRate * 2.6); } }
+      room.buffer = echo;
+      wet = new GainNode(ctx, { gain: 0 }); delay = new DelayNode(ctx, { maxDelayTime: 2, delayTime: 0 });
+      dull = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 20000, Q: 0.5 }); level = new GainNode(ctx); pan = new StereoPannerNode(ctx);
+      tap = new AudioWorkletNode(ctx, 'tap', { numberOfOutputs: 0 });
+      tap.port.onmessage = ({ data }) => { if (data) rec?.push(data); else saveRecording(); };
+      engine.connect(delay); engine.connect(room).connect(wet).connect(delay);
+      delay.connect(dull).connect(level).connect(pan).connect(ctx.destination); pan.connect(tap);
+      wet.gain.value = tunnel ? 0.9 : 0;
+      post('volume', +$('volume').value); post('mic', mic);
+      if (auto) post('auto', 1);
+      sent = ''; send();
+    } catch (e) {
+      console.error(e);
+      booting = null; engine = null;
+      say('Sound could not start in this browser. Try a recent Chrome, Edge, Firefox or Safari.', 1e6);
+    }
+  })();
+}
+
+function send() {
+  const now = performance.now();
+  const gas = armed ? 1 : Math.max(held.has('w') ? 1 : 0, pad.gas, latched, now < blipUntil ? 0.85 : 0);
+  const brake = armed ? 0.85 : Math.max(held.has('s') ? 0.85 : 0, pad.brake);
+  const v = [gas, brake, held.has('space') || pad.clutch ? 1 : 0, +automatic, +traction];
+  if (String(v) !== sent && engine) { sent = String(v); post('controls', ...v); }
+}
+
+// ---- outside: the car as heard from beside the track ------------------------------
+const SOUND = 343, ends = [120, 40], lap = 2 * ends[0] + 2 * Math.PI * ends[1];      // metres
+let along = 0;
+function place(at) {                                        // where on the oval, seen from beside the main straight
+  const [len, r] = ends; at = ((at % lap) + lap) % lap;
+  if (at < len) return [at - len / 2, 10];
+  at -= len; if (at < Math.PI * r) return [len / 2 + r * Math.sin(at / r), 10 + r - r * Math.cos(at / r)];
+  at -= Math.PI * r; if (at < len) return [len / 2 - at, 10 + 2 * r];
+  at -= len; return [-len / 2 - r * Math.sin(at / r), 10 + r + r * Math.cos(at / r)];
+}
+const heard = (x, y) => { const r = Math.hypot(x, y); return { delay: r / SOUND, gain: clamp((12 / r) ** 0.8, 0, 1), pan: x / r * 0.85, hz: clamp(20000 * Math.exp(-r / 90), 1200, 20000) }; };
+function backInside() {
+  const now = ctx.currentTime;
+  for (const p of [level.gain, delay.delayTime, pan.pan, dull.frequency]) p.cancelScheduledValues(now);
+  level.gain.setTargetAtTime(0, now, 0.03); level.gain.setTargetAtTime(1, now + 0.25, 0.06);
+  delay.delayTime.setValueAtTime(0, now + 0.2); pan.pan.setValueAtTime(0, now + 0.2); dull.frequency.setValueAtTime(20000, now + 0.2);
+}
+function flyby() {
+  if (oval) toggleOval();
+  const now = ctx.currentTime, secs = 7, v = Math.max(t.kmh / 3.6, 35), n = 700;
+  if (now < flying) return;
+  const c = Array.from({ length: n }, (_, i) => { const u = i / (n - 1), h = heard((u - 0.5) * secs * v, 8); h.gain *= Math.min(1, u * 25, (1 - u) * 25); return h; });
+  const curve = (p, k) => { p.cancelScheduledValues(now); p.setValueCurveAtTime(Float32Array.from(c, h => h[k]), now + 0.2, secs); };
+  level.gain.cancelScheduledValues(now); level.gain.setTargetAtTime(0, now, 0.03);
+  curve(delay.delayTime, 'delay'); curve(pan.pan, 'pan'); curve(dull.frequency, 'hz');
+  level.gain.setValueAtTime(0, now + 0.199); level.gain.setValueCurveAtTime(Float32Array.from(c, h => h.gain), now + 0.2, secs);
+  flying = now + secs + 0.25;
+  setTimeout(() => { if (!oval) backInside(); }, (secs + 0.25) * 1000);
+  say(t.kmh < 60 ? 'Flyby: passing you at 126 km/h' : `Flyby: passing you at ${Math.round(t.kmh)} km/h`, secs);
+}
+function toggleOval() {
+  if (!oval && ctx.currentTime < flying) return;
+  oval = !oval;
+  if (oval) { along = ends[0] / 2; say(t.kmh < 5 ? 'Oval: you are beside the track. Drive off to hear it go round.' : 'Oval: you are beside the track'); }
+  else backInside();
+}
+function roll(dt) {
+  if (!oval || !level) return;
+  along += t.kmh / 3.6 * dt;
+  const h = heard(...place(along)), now = ctx.currentTime;
+  delay.delayTime.setTargetAtTime(h.delay, now, 0.06); level.gain.setTargetAtTime(h.gain, now, 0.06);
+  pan.pan.setTargetAtTime(h.pan, now, 0.06); dull.frequency.setTargetAtTime(h.hz, now, 0.06);
+}
+
+// ---- recording ---------------------------------------------------------------------
+function record() {
+  if (window.claude?.use) return say('This viewer cannot save sound files. Open the page from your computer to record.');      // hosted as a Claude artifact
+  if (rec) tap.port.postMessage(false); else { rec = []; tap.port.postMessage(true); say('Recording what you hear'); }
+}
+function saveRecording() {
+  const n = rec.length * 256, b = new DataView(new ArrayBuffer(44 + n * 2));
+  const str = (at, s) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 2, true);
+  b.setUint32(24, ctx.sampleRate, true); b.setUint32(28, ctx.sampleRate * 4, true); b.setUint16(32, 4, true); b.setUint16(34, 16, true); str(36, 'data'); b.setUint32(40, n * 2, true);
+  rec.forEach((s, k) => s.forEach((x, i) => b.setInt16(44 + (k * 256 + i) * 2, clamp(x, -1, 1) * 32767, true)));
+  rec = null;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  a.download = engines[current].name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.wav'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  say('Recording saved as ' + a.download);
+}
+
+// ---- what the keys and buttons do ------------------------------------------------------
+function choose(i) {
+  current = (i + engines.length) % engines.length; latched = 0; armed = false; best = 0;
+  const e = engines[current];
+  $('blurb').textContent = e.blurb;
+  $('name').textContent = e.name;
+  $('mesh').setAttribute('aria-label', `${e.name}, cut open and turning`); picture.set(e); picture.reset(); seen = '';
+  post('select', current, ...e.levels, 1);
+  try { localStorage.setItem('engine', e.name); } catch {}
+}
+function shift(dir) {
+  if (engines[current].propeller) return say('This engine turns a propeller: there are no gears');
+  if (auto) act.auto();
+  armed = false; post('shift', dir);
+}
+const act = {
+  ignition() { armed = false; post('ignition'); },
+  up() { shift(1); }, down() { shift(-1); },
+  launch() {
+    if (armed) { armed = false; return say('Launch cancelled'); }
+    if (!engines[current].launch) return say('This engine has no launch control');
+    if (!t.running) return say('Start the engine first');
+    if (t.kmh > 1) return say('Launch control only works from a standstill');
+    if (auto) act.auto();
+    latched = 0; armed = true;
+    if (t.gear !== 1) post('shift', 1 - t.gear);
+  },
+  prev() { choose(current - 1); }, next() { choose(current + 1); },
+  pick() { held.clear(); $('find').value = ''; filter(); $('picker').showModal(); $('find').focus(); $('list').children[current].scrollIntoView({ block: 'center' }); },
+  automatic() { automatic = !automatic; say(automatic ? 'Automatic gearbox: just use the gas and brake' : 'Manual gearbox: E shifts up, Q shifts down'); },
+  auto() { auto = !auto; armed = false; latched = 0; post('auto', +auto); if (!auto) say('You have the pedals'); },
+  traction() { traction = !traction; say(traction ? 'Traction control on' : 'Traction control off: expect wheelspin'); },
+  mic() { mic = (mic + 1) % mics.length; post('mic', mic); },
+  tunnel() { tunnel = !tunnel; wet.gain.setTargetAtTime(tunnel ? 0.9 : 0, ctx.currentTime, 0.15); },
+  flyby, oval: toggleOval, record,
+  blip() { blipUntil = performance.now() + 220; },
+  louder() { volume(0.1); }, softer() { volume(-0.1); },
+};
+function volume(by) { $('volume').value = +$('volume').value + by; post('volume', +$('volume').value); say(`Volume ${Math.round($('volume').value * 100)}%`, 1.5); }
+const silent = new Set(['pick', 'prev', 'next', 'automatic', 'traction', 'mic']);      // work without starting the engine
+async function run(name) {
+  if (!engine) {                                            // the first key or click brings the engine to life
+    if (silent.has(name)) return act[name]();
+    await boot();
+    if (!engine) return;
+    act.ignition();
+    if (['ignition', 'up', 'down', 'launch', 'blip'].includes(name)) return;
+  } else boot();
+  act[name](); send();
+}
+function hold(k, down) {
+  if (!down) { held.delete(k); return send(); }
+  held.add(k);
+  if (k !== 'space') { latched = 0; if (armed) { armed = false; if (k === 's') say('Launch cancelled'); } if (auto) act.auto(); }
+  if (!engine) boot().then(() => { if (engine) act.ignition(); }); else boot();
+  send();
+}
+
+// ---- keyboard: the same keys as keir.is/revving, plus Firing Order's own ------------------
+const pedals = { w: 'w', arrowup: 'w', s: 's', arrowdown: 's', ' ': 'space', v: 'space' };
+const keys = { e: 'up', arrowright: 'up', x: 'up', q: 'down', arrowleft: 'down', z: 'down', enter: 'ignition', i: 'ignition', l: 'launch', '[': 'prev', ']': 'next', c: 'pick',
+  t: 'tunnel', f: 'flyby', o: 'oval', r: 'record', g: 'automatic', a: 'auto', y: 'traction', m: 'mic', b: 'blip', '+': 'louder', '=': 'louder', '-': 'softer' };
+addEventListener('keydown', e => {
+  if (e.ctrlKey && !e.altKey || e.metaKey || $('picker').open || e.target.matches?.('input')) return;
+  const k = e.key.toLowerCase();
+  if ((k === ' ' || k === 'enter') && e.target.closest?.('button, a')) return;            // reached with Tab: press that button
+  if (k === 'escape') return more(false);
+  if (pedals[k]) { e.preventDefault(); if (!e.repeat) hold(pedals[k], true); }
+  else if (keys[k]) { e.preventDefault(); if (!e.repeat || k === '+' || k === '=' || k === '-') run(keys[k]); }
+  else if (/^[0-9]$/.test(k) && !e.repeat) { if (auto) act.auto(); armed = false; latched = k / 9; if (!engine) run('ignition'); }
+});
+addEventListener('keyup', e => { const p = pedals[e.key.toLowerCase()]; if (p) hold(p, false); });
+const letGo = () => { held.clear(); armed = false; send(); };
+addEventListener('blur', letGo);
+document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+
+// ---- buttons, touch and the engine list ---------------------------------------------------
+for (const b of document.querySelectorAll('[data-do]')) b.addEventListener('click', e => { if (e.detail) b.blur(); run(b.dataset.do); });
+for (const b of document.querySelectorAll('[data-hold]')) {
+  const k = b.dataset.hold, up = () => hold(k, false);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); hold(k, true); });
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hold(k, true); } });
+  b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') hold(k, false); });
+}
+$('volume').addEventListener('input', () => post('volume', +$('volume').value));
+$('volume').addEventListener('change', () => $('volume').blur());
+$('all').textContent = `All ${engines.length} engines`;
+engines.forEach((e, i) => {
+  const b = document.createElement('button'), s = document.createElement('small');
+  b.append(Object.assign(document.createElement('span'), { textContent: e.name }), s); s.textContent = e.blurb; b.dataset.text = (e.name + ' ' + e.blurb).toLowerCase();
+  b.addEventListener('click', () => { choose(i); $('picker').close(); });
+  $('list').append(b);
+});
+function filter() {
+  const words = $('find').value.toLowerCase().split(/\s+/).filter(Boolean);
+  [...$('list').children].forEach((b, i) => { b.hidden = !words.every(w => b.dataset.text.includes(w)); b.classList.toggle('on', i === current); });
+}
+$('find').addEventListener('input', filter);
+$('find').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); [...$('list').children].find(b => !b.hidden)?.click(); } });
+$('close').addEventListener('click', () => $('picker').close());
+$('picker').addEventListener('click', e => { if (e.target === $('picker')) $('picker').close(); });
+
+function more(open) { $('more').hidden = !open; document.body.classList.toggle('open', open); $('moreless').setAttribute('aria-expanded', open); $('moreless').textContent = open ? 'Close' : 'More'; }
+$('moreless').addEventListener('click', e => { if (e.detail) $('moreless').blur(); more($('more').hidden); });
+
+// ---- gamepad -----------------------------------------------------------------------------
+function gamepad() {
+  const g = [...(navigator.getGamepads?.() ?? [])].find(Boolean);
+  if (!g) { if (pad.gas || pad.brake || pad.clutch) pad = { gas: 0, brake: 0, clutch: false, was: [] }; return; }
+  const on = i => !!g.buttons[i]?.pressed, hit = i => on(i) && !pad.was[i], trigger = i => { const v = g.buttons[i]?.value ?? 0; return v > 0.02 ? v : 0; };
+  const gas = trigger(7), brake = trigger(6);
+  if (gas > 0.1 || brake > 0.1) { latched = 0; if (auto) act.auto(); }
+  if (armed && gas > 0.5 && !(pad.gas > 0.5)) armed = false;
+  if (hit(5)) run('up');
+  if (hit(4)) run('down');
+  if (hit(0)) run('ignition');
+  pad = { gas, brake, clutch: on(2), was: g.buttons.map(b => b.pressed) };
+}
+
+// ---- the two figures: the engine at work, and the revs as a halftone ------------------------------
+const INK = '#161616', PAPER = '#fff', TAU = 2 * Math.PI, FONT = '"IBM Plex Mono",ui-monospace,Consolas,monospace';
+let needle = 0, angle = 0, spin = 0, gasNow = 0, alive = 0, sway = 0, seen = '';
+const sheet = (id, fit) => { const s = { el: $(id), w: 0, h: 0, k: 1, drawn: '' };
+  new ResizeObserver(() => { s.k = Math.max(1, devicePixelRatio || 1); s.w = s.el.clientWidth; s.h = s.el.clientHeight; s.el.width = s.w * s.k; s.el.height = s.h * s.k; fit?.(s); s.drawn = seen = ''; }).observe(s.el);
+  return s; };
+const tone = sheet('halftone', s => s.c.setTransform(s.k, 0, 0, s.k, 0, 0)), plate = sheet('mesh'), picture = drawing($('mesh'));
+tone.c = $('halftone').getContext('2d');
+document.fonts?.ready.then(() => tone.drawn = '');
+if (!picture.ok) $('hint').textContent = 'The engine drawing needs WebGL, which is off in this browser';
+{ let from = null;                                          // drag to look around, double-click to go back
+  const el = $('mesh'), end = () => from = null;
+  el.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (!from) return; if (picture.ok) $('hint').hidden = true; picture.turn((e.clientX - from[0]) * 0.5, e.pointerType === 'touch' ? 0 : (e.clientY - from[1]) * 0.35); from = [e.clientX, e.clientY]; seen = ''; });
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('dblclick', () => { picture.reset(); seen = ''; }); }
+
+// The engine sits on soft mounts, so it moves when you do something: it leans on the gas, dips on the brake,
+// slides on the clutch, kicks on a gear change and shudders when it starts, stops or hits the limiter.
+const mount = { roll: [0, 0], pitch: [0, 0], x: [0, 0], y: [0, 0] };       // position and speed
+let gearWas = 0, ranWas = false, clock = 0;
+const knock = (roll, y) => { mount.roll[1] += roll; mount.y[1] += y; };
+function sit(dt, e) {
+  if (still.matches) return { roll: 0, pitch: 0, x: 0, y: 0 };
+  const on = t.running ? 1 : 0, cranking = !on && t.rpm > 30, sign = v => v < 0 ? -1 : 1;
+  if (t.gear !== gearWas) { if (gearWas || t.gear) knock(-170 * sign(t.gear - gearWas), -260); gearWas = t.gear; }
+  if (!!t.running !== ranWas) { knock(on ? 130 : -80, on ? 220 : -120); ranWas = !!t.running; }
+  const to = { roll: on * 6 * t.gas, pitch: 3.5 * t.brake - 2.2 * clamp(t.g, -1.2, 1.2), x: -9 * t.clutch, y: 0 };
+  for (let left = dt; left > 0; left -= 0.008) { const h = Math.min(left, 0.008);
+    for (const k in to) { const m = mount[k]; m[1] += ((to[k] - m[0]) * 620 - m[1] * 11) * h; m[0] += m[1] * h; } }
+  clock += dt;
+  const rough = clamp(5 / e.cylinders.length, 0.6, 1.8), shake = cranking ? 2.2 : on * rough * (0.6 + 0.9 * t.gas * Math.min(1, t.rpm / e.redline + 0.3) + (t.limiter ? 2 : 0));
+  return { roll: clamp(mount.roll[0], -9, 9) + shake * 0.25 * Math.sin(clock * 71), pitch: clamp(mount.pitch[0], -7, 7), x: mount.x[0] + shake * Math.sin(clock * 83), y: clamp(mount.y[0], -12, 12) + shake * Math.sin(clock * 97 + 1) };
+}
+
+function draw(dt) {
+  const e = engines[current], share = clamp(t.rpm / e.redline, 0, 1.1), ease = Math.min(1, dt * 8);
+  needle += (t.rpm - needle) * Math.min(1, dt * 30); if (Math.abs(t.rpm - needle) < 1) needle = t.rpm;
+  angle += 360 * dt * 1.9 * share ** 0.75 * (still.matches ? 0.25 : 1);      // slowed down so you can follow it: at most about two turns a second
+  spin += dt * (1 + 9 * gasNow) * Math.min(1, share * 4);
+  gasNow += (t.gas - gasNow) * ease; alive += (+!!t.running - alive) * ease; if (alive < 0.01) alive = 0;
+  if (alive && !still.matches) sway += dt * 0.35;
+  const m = sit(dt, e), key = [current, angle.toFixed(1), gasNow.toFixed(2), alive.toFixed(2), m.roll.toFixed(2), m.pitch.toFixed(2), m.x.toFixed(1), m.y.toFixed(1)].join();
+  if (key !== seen && plate.w) { seen = key; picture.draw({ ...m, angle, on: alive, gas: gasNow, spin, sway: 9 * Math.sin(sway), w: plate.w, h: plate.h, dpr: plate.k }); }
+  show('gear', e.propeller ? 'P' : String(t.gear || 'N'));
+  revs(e);
+}
+
+function revs(e) {
+  const { c, w, h } = tone, top = e.redline * 1.1, shiftNow = t.gear > 0 && t.gear < e.gears && t.rpm > e.redline * 0.93;
+  const flip = t.limiter || shiftNow;                       // time to shift: the print turns negative
+  const key = [current, needle.toFixed(0), flip, gasNow.toFixed(2)].join(); if (!w || !h || tone.drawn === key) return;      // nothing moved
+  tone.drawn = key; c.clearRect(0, 0, w, h);
+  const box = h - 20, cols = Math.round(w / 9.5), cell = w / cols, rows = Math.max(3, Math.round(box / cell)), high = box / rows;
+  c.fillStyle = flip ? PAPER : INK; c.fillRect(0, 0, w, box);
+  if (flip) { c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(1, 1, w - 2, box - 2); }
+  c.fillStyle = flip ? INK : PAPER;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const x = (i + 0.5) / cols, y = (j + 0.5) / rows, wave = 0.015 * Math.sin(y * 5 + x * 7) * (1 + gasNow);
+    const on = clamp((needle / top - x + wave) / 0.1 + 0.5, 0, 1) * (needle > 1), r = cell * (0.07 + 0.38 * on * (0.72 + 0.28 * Math.sin(x * 9 - y * 4) ** 2)), X = x * w, Y = (j + 0.5) * high;
+    c.beginPath();
+    if (x * top > e.redline) { c.moveTo(X, Y - r * 1.2); c.lineTo(X + r * 1.2, Y); c.lineTo(X, Y + r * 1.2); c.lineTo(X - r * 1.2, Y); } else c.arc(X, Y, r, 0, TAU);      // diamonds past the redline
+    c.fill();
+  }
+  const step = e.redline < 3500 ? 500 : e.redline < 10000 ? 1000 : 2000;
+  c.fillStyle = INK; c.font = `600 13px ${FONT}`; c.textBaseline = 'alphabetic';
+  for (let r = 0; r <= top; r += step) { const x = r / top * w; c.textAlign = r === 0 ? 'left' : x > w - 12 ? 'right' : 'center'; c.fillText(String(r / 1000), x, h - 3); }
+}
+
+// ---- every frame ------------------------------------------------------------------------------
+const show = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+const press = (id, on) => { const v = String(on); if ($(id).getAttribute('aria-pressed') !== v) $(id).setAttribute('aria-pressed', v); };
+const fill = (el, v) => { const p = Math.round(clamp(v, 0, 1) * 100) + '%'; if (el.dataset.v !== p) { el.dataset.v = p; el.style.setProperty('--v', p); } };
+const fills = Object.fromEntries(['s', 'w'].map(k => [k, document.querySelector(`[data-hold=${k}] i`)]));
+function status() {
+  const e = engines[current];
+  if (performance.now() < noteUntil) return note;
+  if (rec) return 'Recording';
+  if (!engine) return booting ? 'Starting' : 'Press any control to turn the engine over';
+  if (!t.running) return t.rpm > 30 ? 'Cranking' : 'Engine off. Start it to drive.';
+  if (armed) return t.gear === 1 ? 'Launch ready: press the gas to go' : 'Getting ready to launch';
+  if (auto) return 'Driving itself. Touch a pedal to take over.';
+  if (t.launch) return 'Launch control: let go of the brake';
+  if (Math.abs(t.slip) > 0.3 && t.kmh > 1) return t.slip > 0 ? 'Wheelspin' : 'Wheels locking';
+  if (t.tc) return 'Traction control';
+  if (e.propeller) return 'Hold the gas to spin the propeller';
+  if (t.gear === 0) return automatic ? 'Hold the gas to drive off' : 'Rev it, or shift into first';
+  if (!automatic && t.gear < e.gears && t.rpm > e.redline * 0.93) return 'Shift up';
+  return oval ? 'Listening from beside the track' : '';
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  gamepad(); send(); roll(dt); draw(dt);
+  if (t.running && t.g > best) best = t.g;
+  show('kmh', t.kmh.toFixed(0)); show('kw', Math.max(0, t.kw).toFixed(0)); show('nm', (Math.round(t.nm) || 0).toString()); show('bar', t.map.toFixed(2));
+  show('g', (Math.abs(t.g) < 0.005 ? 0 : t.g).toFixed(2)); show('best', best.toFixed(2)); show('mic', mics[mic]); show('say', status());
+  for (const [k, v] of [['w', t.gas], ['s', t.brake]]) { fill(fills[k], v); fills[k].parentNode.classList.toggle('down', v > 0.02 && held.has(k)); }
+  fill($('meter'), $('volume').value / 1.5); show('rpm', Math.round(t.rpm).toLocaleString('en'));
+  press('tunnel', tunnel); press('oval', oval); press('record', !!rec); press('automatic', automatic); press('auto', auto); press('traction', traction); press('launch', armed);
+  $('flyby').classList.toggle('on', !!ctx && ctx.currentTime < flying);
+  $('engine').lastElementChild.textContent = t.running ? 'Stop' : 'Start'; $('engine').classList.toggle('start', !t.running);
+  $('record').lastElementChild.textContent = rec ? 'Stop' : 'Record';
+  requestAnimationFrame(frame);
+}
+let first = 0;
+try { first = Math.max(0, engines.findIndex(e => e.name === localStorage.getItem('engine'))); } catch {}
+choose(first);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
