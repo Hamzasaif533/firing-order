@@ -14,6 +14,7 @@ What comes next, in order. This is a hobby project, so there are no dates.
 - [x] Compile the simulation to WebAssembly and play its sound on a web page
 - [x] A dashboard for the page, with pedals that work on a phone
 - [x] Put it online and link it from the README
+- [x] An exploded view, dark mode, and phones held sideways
 
 ## Later
 

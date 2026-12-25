@@ -16,11 +16,17 @@ Press **Start**, then hold **Gas**. The engine leans when you give it gas, dips 
 
 The pistons, crankshaft and valves move in exact proportion to the revs, slowed 40 times so you can follow them. **More** has a switch for real speed.
 
-**More** holds the rest: launch control, automatic gearbox, self-drive, microphone positions, a tunnel, flybys, recording, more readouts and the list of keys.
+**Take apart** pulls the engine into its pieces and names them, while it keeps turning:
+
+![The Turbo Straight-six taken apart, with its pistons, valves, crankshaft and other parts named](media/apart.png)
+
+**More** holds the rest: dark mode, launch control, automatic gearbox, self-drive, microphone positions, a tunnel, flybys, recording, more readouts and the list of keys.
 
 ![The More panel, with driving and sound options, readouts and keys](media/more.png)
 
-It works on a phone too:
+![White lines on black: the Grand Prix V10 in dark mode](media/dark.png)
+
+It works on a phone too, upright or on its side:
 
 <img src="media/phone.png" alt="The website on a phone, driving the Air-cooled Flat-six" width="300">
 
@@ -30,9 +36,7 @@ It works on a phone too:
 
 ## The terminal version
 
-The same engines run in a terminal. These downloads are Meenic's original, so they differ a little from this version; to get this one, [build it yourself](#build-it-yourself).
-
-Get your system's file from the [latest release](https://github.com/Meenic/firing-order/releases/latest) and unpack it.
+The same engines run in a terminal. Get your system's file from the [latest release](https://github.com/Hamzasaif533/firing-order/releases/latest) and unpack it.
 
 - **Windows:** 64-bit Intel or AMD. If Windows says it protected your PC, choose "More info", then "Run anyway".
 - **macOS:** 11 or later, Apple Silicon or Intel. The program isn't signed by Apple, so run `xattr -c firing-order` once before you start it.
@@ -66,9 +70,9 @@ It is the same simulation, compiled to WebAssembly, with a page that works with 
 node web/build.mjs path/to/zig
 ```
 
-That makes one file, `build/web/index.html`. Open it, or put it on any web host that uses https.
+That makes one file, `build/web/index.html`. Open it, or put it on any web host that uses https. This repository does that by itself: every push to `main` builds the page, tests it and puts it online.
 
-The driving keys are the same, and follow [keir.is/revving](https://keir.is/revving). A few others differ: `C` lists the engines, `M` moves the microphone, `Y` is traction control, `T` drives through a tunnel, and `F` and `O` let you hear the car from beside the track, once or lap after lap.
+The driving keys are the same, and follow [keir.is/revving](https://keir.is/revving). A few others differ: `C` lists the engines, `M` moves the microphone, `Y` is traction control, `P` takes the engine apart, `N` is dark mode, `T` drives through a tunnel, and `F` and `O` let you hear the car from beside the track, once or lap after lap.
 
 ## The engines
 

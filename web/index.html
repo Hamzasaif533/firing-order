@@ -5,10 +5,26 @@
 <title>Firing Order</title>
 <meta name="claude:search" content="Engines you can drive in the browser, with sound simulated live and no samples. Pick an engine, start it, then use the keyboard, a gamepad or on-screen pedals for gas, brake and gears, with launch control. Every engine is drawn as a moving 3D cutaway, black on white like a technical print, with pistons, crankshaft, valves and exhaust pulses in the real firing order: V8, V10, V12, boxer, radial, rotary, diesel and more. An engine sound simulator or rev simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Drive 22 engines in your browser. Every sound is simulated live, and every engine is a moving 3D cutaway.">
+<meta property="og:title" content="Firing Order">
+<meta property="og:description" content="Drive 22 engines in your browser. Every sound is simulated live, and every engine is a moving 3D cutaway.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hamzasaif533.github.io/firing-order/">
+<meta property="og:image" content="https://hamzasaif533.github.io/firing-order/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A V12 engine drawn as a cutaway, black on white, next to the name Firing Order">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Crect x='-16' y='-16' width='32' height='32' rx='6' fill='%23161616'/%3E%3Cg fill='%23fff'%3E%3Cpath id='a' d='M-1-4l-1.6-9h5.2L1-4zM-1 4l-1.6 9h5.2L1 4zM-4-1l-9-1.6v5.2L-4 1zM4-1l9-1.6v5.2L4 1z'/%3E%3Cpath transform='rotate(45)' d='M-1-4l-1.6-9h5.2L1-4zM-1 4l-1.6 9h5.2L1 4zM-4-1l-9-1.6v5.2L-4 1zM4-1l9-1.6v5.2L4 1z'/%3E%3C/g%3E%3C/svg%3E">
+<script>{                                                    // before anything is drawn: dark if chosen before, or if the system is dark
+  let dark = matchMedia('(prefers-color-scheme: dark)').matches; try { dark = (localStorage.getItem('theme') ?? (dark ? 'dark' : '')) === 'dark'; } catch {}
+  document.documentElement.classList.toggle('dark', dark);
+}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
-:root{color-scheme:light;--ink:#161616;--paper:#fff;--faint:#d4d4d4;--dots:radial-gradient(circle,var(--ink) 1px,#0000 1.3px) 0 50%/6px 4px repeat-x;
+:root{color-scheme:light;--ink:#161616;--paper:#fff;--faint:#d4d4d4;--veil:#fffc;--soft:#666;--dots:radial-gradient(circle,var(--ink) 1px,#0000 1.3px) 0 50%/6px 4px repeat-x;
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='12'%3E%3Cpath d='M0 0h4l5 6-5 6H0l5-6z'/%3E%3C/svg%3E")}
+.dark{color-scheme:dark;--ink:#f2f2f2;--paper:#0a0a0a;--faint:#3a3a3a;--veil:#000b;--soft:#a0a0a0}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font:500 14px/1.4 "IBM Plex Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;text-transform:uppercase;display:flex;flex-direction:column;overflow-x:clip}
@@ -39,6 +55,9 @@ main{flex:1;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:6px 
 #mesh{cursor:grab;touch-action:pan-y}#mesh:active{cursor:grabbing}
 #hint,#scale{position:absolute;right:0;bottom:8px;font-size:12px;line-height:1;pointer-events:none}
 #scale{right:auto;left:0}
+#apart{position:absolute;top:8px;right:0;min-height:40px;padding:4px 12px;border:1.5px solid;background:var(--paper)}#apart:active{background:var(--ink)}
+#tags{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;text-transform:none}
+#tags line{stroke:var(--ink)}#tags text{font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
 #info{border-top:2px solid;padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px clamp(24px,4vw,60px);align-items:end}
 h1{font-size:clamp(25px,3.1vw,42px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
 .row{display:flex;flex-wrap:wrap;gap:0 14px;margin:4px -6px 0}
@@ -69,9 +88,9 @@ h1{font-size:clamp(25px,3.1vw,42px);line-height:1.1;font-weight:600;letter-spaci
 #pads .start,#pads .down{background:var(--ink);color:var(--paper)}
 dialog{border:1.5px solid var(--ink);padding:18px;width:min(900px,calc(100vw - 24px));height:min(84vh,780px);background:var(--paper);color:var(--ink);text-transform:uppercase;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:#fffc}
+dialog::backdrop{background:var(--veil)}
 #find{flex:1;background:none;border:0;min-height:44px;font-size:16px;text-transform:inherit}
-#find:focus-visible{outline:0}#find::placeholder{color:#666;opacity:1}
+#find:focus-visible{outline:0}#find::placeholder{color:var(--soft);opacity:1}
 #list{overflow-y:auto;flex:1;padding-top:6px}
 #list button{display:grid;grid-template-columns:21ch minmax(0,1fr);gap:12px;width:100%;text-align:left;white-space:normal;align-items:center;padding:4px 8px;border-bottom:1px solid var(--faint)}
 #list button:hover{box-shadow:inset 0 0 0 1.5px var(--ink);text-decoration:none}
@@ -94,6 +113,22 @@ dialog::backdrop{background:#fffc}
   #list button{grid-template-columns:minmax(0,1fr);gap:0}
 }
 @media(max-width:360px){#vol span{width:54px}#pads button{padding-inline:6px}#pads span{font-size:13px}}
+@media(max-width:740px),(max-height:500px){      /* where space is short the button is only its name, in the corner */
+  #apart{top:auto;bottom:-10px;right:-6px;min-height:44px;padding:4px 6px;border:0;font-size:12px;background:none;text-decoration:underline;text-underline-offset:4px}#hint{display:none}
+}
+@media(max-width:740px) and (max-height:640px){      /* short phones: everything still fits */
+  #ring{min-height:120px}#blurb{display:none}#info{gap:0}#tone{height:48px}#say{min-height:26px;font-size:14px}
+  #pads button{min-height:44px}#pads [data-hold]{min-height:58px}
+}
+@media(max-height:500px) and (min-width:500px){      /* a phone on its side: drawing on the left, name and revs on the right */
+  header{padding-block:0}#ring{min-height:0}#blurb{display:none}
+  #plate{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,40%,400px);gap:0 20px}
+  #info{border:0;padding:0;gap:0;grid-template-columns:minmax(0,1fr);align-content:center}h1{font-size:22px}#info .row{margin-top:0;justify-content:flex-start}
+  #nums{gap:4px 14px}#nums b{font-size:25px}#tone{height:50px}
+  .open #plate{grid-template-columns:minmax(0,1fr)}.open #ring{display:none}#more{height:0;min-height:100%;overflow-y:auto}
+  #say{min-height:22px;font-size:13px}#drive{padding-bottom:6px}
+  #pads{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#pads button,#pads [data-hold]{grid-column:auto;order:0;min-height:50px;padding:6px 10px;gap:5px}#pads span,#pads [data-hold] span{font-size:14px}
+}
 @media(pointer:coarse),(max-width:740px){.keys{display:none}}
 </style>
 </head>
@@ -105,7 +140,7 @@ dialog::backdrop{background:#fffc}
 </header>
 <main>
   <section id="plate">
-    <div class="fig" id="ring"><canvas id="mesh" role="img" aria-label="The engine, cut open and turning"></canvas><p id="hint">Drag to turn</p><p id="scale"></p></div>
+    <div class="fig" id="ring"><canvas id="mesh" role="img" aria-label="The engine, cut open and turning"></canvas><svg id="tags"></svg><p id="hint">Drag to turn</p><p id="scale"></p><button id="apart" data-do="apart">Take apart</button></div>
     <div id="info">
       <div>
         <h1 id="name"></h1>
@@ -129,7 +164,11 @@ dialog::backdrop{background:#fffc}
       <button id="automatic" data-do="automatic" aria-pressed="false">Automatic</button>
       <button id="auto" data-do="auto" aria-pressed="false">Self-drive</button>
       <button id="traction" data-do="traction" aria-pressed="true">Traction</button>
+    </div>
+    <h2>Display</h2>
+    <div class="options">
       <button id="speed" data-do="speed" aria-pressed="false">Real speed</button>
+      <button id="dark" data-do="dark" aria-pressed="false">Dark</button>
     </div>
     <h2>Sound</h2>
     <div class="options">
@@ -158,6 +197,7 @@ dialog::backdrop{background:#fffc}
         <span><kbd>T</kbd> tunnel</span><span><kbd>O</kbd> oval</span>
         <span><kbd>R</kbd> record</span><span><kbd>F</kbd> flyby</span>
         <span><kbd>M</kbd> microphone</span><span><kbd>+</kbd> <kbd>-</kbd> volume</span>
+        <span><kbd>P</kbd> take apart</span><span><kbd>N</kbd> dark</span>
         <span><kbd>[</kbd> <kbd>]</kbd> change engine</span><span><kbd>C</kbd> all engines</span>
       </div>
       <p class="small">The arrow keys drive too.</p>
@@ -352,6 +392,8 @@ const act = {
   auto() { auto = !auto; armed = false; latched = 0; post('auto', +auto); if (!auto) say('You have the pedals'); },
   traction() { traction = !traction; say(traction ? 'Traction control on' : 'Traction control off: expect wheelspin'); },
   speed() { real = !real; say(real ? 'Real speed: too fast for a screen to show every stroke' : 'Slowed down, in proportion to the revs'); },
+  apart() { taken = !taken; $('apart').textContent = taken ? 'Put together' : 'Take apart'; if (still.matches) apart = +taken; },
+  dark() { const on = !document.documentElement.classList.contains('dark'); theme(on); try { localStorage.setItem('theme', on ? 'dark' : 'light'); } catch {} },
   mic() { mic = (mic + 1) % mics.length; post('mic', mic); },
   tunnel() { tunnel = !tunnel; wet.gain.setTargetAtTime(tunnel ? 0.9 : 0, ctx.currentTime, 0.15); },
   flyby, oval: toggleOval, record,
@@ -359,7 +401,7 @@ const act = {
   louder() { volume(0.1); }, softer() { volume(-0.1); },
 };
 function volume(by) { $('volume').value = +$('volume').value + by; post('volume', +$('volume').value); say(`Volume ${Math.round($('volume').value * 100)}%`, 1.5); }
-const silent = new Set(['pick', 'prev', 'next', 'automatic', 'traction', 'mic', 'speed']);      // work without starting the engine
+const silent = new Set(['pick', 'prev', 'next', 'automatic', 'traction', 'mic', 'speed', 'apart', 'dark']);      // work without starting the engine
 async function run(name) {
   if (!engine) {                                            // the first key or click brings the engine to life
     if (silent.has(name)) return act[name]();
@@ -381,7 +423,7 @@ function hold(k, down) {
 // ---- keyboard: the same keys as keir.is/revving, plus Firing Order's own ------------------
 const pedals = { w: 'w', arrowup: 'w', s: 's', arrowdown: 's', ' ': 'space', v: 'space' };
 const keys = { e: 'up', arrowright: 'up', x: 'up', q: 'down', arrowleft: 'down', z: 'down', enter: 'ignition', i: 'ignition', l: 'launch', '[': 'prev', ']': 'next', c: 'pick',
-  t: 'tunnel', f: 'flyby', o: 'oval', r: 'record', g: 'automatic', a: 'auto', y: 'traction', m: 'mic', b: 'blip', '+': 'louder', '=': 'louder', '-': 'softer' };
+  t: 'tunnel', f: 'flyby', o: 'oval', r: 'record', g: 'automatic', a: 'auto', y: 'traction', m: 'mic', b: 'blip', p: 'apart', n: 'dark', '+': 'louder', '=': 'louder', '-': 'softer' };
 addEventListener('keydown', e => {
   if (e.ctrlKey && !e.altKey || e.metaKey || $('picker').open || e.target.matches?.('input')) return;
   const k = e.key.toLowerCase();
@@ -442,13 +484,21 @@ function gamepad() {
 }
 
 // ---- the two figures: the engine at work, and the revs as a halftone ------------------------------
-const INK = '#161616', PAPER = '#fff', TAU = 2 * Math.PI, FONT = '"IBM Plex Mono",ui-monospace,Consolas,monospace';
+const TAU = 2 * Math.PI, FONT = '"IBM Plex Mono",ui-monospace,Consolas,monospace';
+let INK, PAPER, colours, taken = false, apart = 0;
 let real = false, needle = 0, angle = 0, spin = 0, gasNow = 0, alive = 0, sway = 0, seen = '';
 const sheet = (id, fit) => { const s = { el: $(id), w: 0, h: 0, k: 1, drawn: '' };
   new ResizeObserver(() => { s.k = Math.max(1, devicePixelRatio || 1); s.w = s.el.clientWidth; s.h = s.el.clientHeight; s.el.width = s.w * s.k; s.el.height = s.h * s.k; fit?.(s); s.drawn = seen = ''; }).observe(s.el);
   return s; };
+function theme(on) {
+  const root = document.documentElement; root.classList.toggle('dark', on);
+  [INK, PAPER] = ['--ink', '--paper'].map(k => getComputedStyle(root).getPropertyValue(k).trim());
+  const rgb = c => (c.length < 5 ? [...c.slice(1)].map(x => x + x) : c.match(/\w\w/g)).map(x => parseInt(x, 16) / 255);
+  colours = { dark: rgb(INK), light: rgb(PAPER) }; document.querySelector('meta[name=theme-color]').content = PAPER; tone.drawn = seen = '';
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { try { if (localStorage.getItem('theme')) return; } catch {} theme(e.matches); });
 const tone = sheet('halftone', s => s.c.setTransform(s.k, 0, 0, s.k, 0, 0)), plate = sheet('mesh'), picture = drawing($('mesh'));
-tone.c = $('halftone').getContext('2d');
+tone.c = $('halftone').getContext('2d'); theme(document.documentElement.classList.contains('dark'));
 document.fonts?.ready.then(() => tone.drawn = '');
 if (!picture.ok) $('hint').textContent = 'The engine drawing needs WebGL, which is off in this browser';
 { let from = null;                                          // drag to look around, double-click to go back
@@ -483,15 +533,36 @@ function draw(dt, gone) {
   spin += dt * (1 + 9 * gasNow) * Math.min(1, share * 4);
   gasNow += (t.gas - gasNow) * ease; alive += (+!!t.running - alive) * ease; if (alive < 0.01) alive = 0;
   if (alive && !still.matches) sway += dt * 0.35;
-  const m = sit(dt, e), key = [current, angle.toFixed(1), gasNow.toFixed(2), alive.toFixed(2), m.roll.toFixed(2), m.pitch.toFixed(2), m.x.toFixed(1), m.y.toFixed(1)].join();
-  if (key !== seen && plate.w) { seen = key; picture.draw({ ...m, angle, on: alive * (real ? 0.4 : 1), gas: gasNow, spin, sway: 9 * Math.sin(sway), w: plate.w, h: plate.h, dpr: plate.k }); }
+  apart = clamp(apart + (taken ? dt : -dt) / 0.9, 0, 1);
+  const m = sit(dt, e), key = [current, apart, angle.toFixed(1), gasNow.toFixed(2), alive.toFixed(2), m.roll.toFixed(2), m.pitch.toFixed(2), m.x.toFixed(1), m.y.toFixed(1)].join();
+  if (key !== seen && plate.w) { seen = key; picture.draw({ ...m, ...colours, apart: apart * apart * (3 - 2 * apart), side: plate.w < 560 ? 34 : 120, angle, on: alive * (real ? 0.4 : 1), gas: gasNow, spin, sway: 9 * Math.sin(sway), w: plate.w, h: plate.h, dpr: plate.k }); label(); }
   show('gear', e.propeller ? 'P' : String(t.gear || 'N'));
   revs(e);
 }
 
+// The names of the parts, in a column on each side, with a line to each part.
+const MAIN = ['Piston', 'Rotor', 'Valve', 'Crankshaft', 'Eccentric shaft', 'Camshaft', 'Cylinder', 'Housing', 'Spark plug', 'Injector', 'Exhaust'];      // the ones a phone has room for
+const svg = (tag, at) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) n.setAttribute(k, at[k]); return n; };
+function label() {
+  const box = $('tags'), small = plate.w < 560, gap = small ? 17 : 20, tags = apart > 0.5 && picture.ok ? picture.tags.filter(g => !small || MAIN.includes(g.name)) : [];
+  while (box.childElementCount > tags.length) box.lastChild.remove();
+  while (box.childElementCount < tags.length) { const g = svg('g'); g.append(svg('line'), svg('circle', { r: 2.5 }), svg('text')); box.append(g); }
+  box.style.opacity = apart * 2 - 1;
+  tags.sort((a, b) => a.tx - b.tx); const half = Math.ceil(tags.length / 2); let n = 0;
+  for (const [row, right] of [[tags.slice(0, half), false], [tags.slice(half), true]]) {
+    row.sort((a, b) => a.ty - b.ty); let y = right && !small ? 64 : 14;      // clear of the button and the notes
+    for (const g of row) y = (g.ly = Math.max(y, g.ty)) + gap;
+    y = plate.h - 34; for (const g of [...row].reverse()) y = (g.ly = Math.min(y, g.ly)) - gap;
+    for (const g of row) { const [line, dot, text] = box.children[n++].children, x = right ? plate.w : 0, set = (el, at) => { for (const k in at) el.setAttribute(k, at[k]); };
+      if (text.textContent !== g.name) text.textContent = g.name;
+      set(text, { x, y: g.ly + 4, 'text-anchor': right ? 'end' : 'start' }); const edge = g.name.length * 7.8 + 6;
+      set(line, { x1: right ? x - edge : edge, y1: g.ly, x2: g.x.toFixed(1), y2: g.y.toFixed(1) }); set(dot, { cx: g.x.toFixed(1), cy: g.y.toFixed(1) }); }
+  }
+}
+
 function revs(e) {
   const { c, w, h } = tone, top = e.redline * 1.1, shiftNow = t.gear > 0 && t.gear < e.gears && t.rpm > e.redline * 0.93;
-  const flip = t.limiter || shiftNow;                       // time to shift: the print turns negative
+  const flip = !!(t.limiter || shiftNow) !== document.documentElement.classList.contains('dark');      // time to shift: the print turns negative
   const key = [current, needle.toFixed(0), flip, gasNow.toFixed(2)].join(); if (!w || !h || tone.drawn === key) return;      // nothing moved
   tone.drawn = key; c.clearRect(0, 0, w, h);
   const box = h - 20, cols = Math.round(w / 9.5), cell = w / cols, rows = Math.max(3, Math.round(box / cell)), high = box / rows;
@@ -519,7 +590,7 @@ function status() {
   const e = engines[current];
   if (performance.now() < noteUntil) return note;
   if (rec) return 'Recording';
-  if (!engine) return booting ? 'Starting' : 'Press any control to turn the engine over';
+  if (!engine) return booting ? 'Starting' : 'Press any control to start';
   if (!t.running) return t.rpm > 30 ? 'Cranking' : 'Engine off. Start it to drive.';
   if (armed) return t.gear === 1 ? 'Launch ready: press the gas to go' : 'Getting ready to launch';
   if (auto) return 'Driving itself. Touch a pedal to take over.';
@@ -540,7 +611,7 @@ function frame(now) {
   show('g', (Math.abs(t.g) < 0.005 ? 0 : t.g).toFixed(2)); show('best', best.toFixed(2)); show('mic', mics[mic]); show('say', status());
   for (const [k, v] of [['w', t.gas], ['s', t.brake]]) { fill(fills[k], v); fills[k].parentNode.classList.toggle('down', v > 0.02 && held.has(k)); }
   fill($('meter'), $('volume').value / 1.5); show('rpm', Math.round(t.rpm).toLocaleString('en'));
-  press('tunnel', tunnel); press('oval', oval); press('record', !!rec); press('automatic', automatic); press('auto', auto); press('traction', traction); press('speed', real); press('launch', armed);
+  press('tunnel', tunnel); press('oval', oval); press('record', !!rec); press('automatic', automatic); press('auto', auto); press('traction', traction); press('speed', real); press('dark', document.documentElement.classList.contains('dark')); press('launch', armed);
   $('flyby').classList.toggle('on', !!ctx && ctx.currentTime < flying);
   $('engine').lastElementChild.textContent = t.running ? 'Stop' : 'Start'; $('engine').classList.toggle('start', !t.running);
   $('record').lastElementChild.textContent = rec ? 'Stop' : 'Record';

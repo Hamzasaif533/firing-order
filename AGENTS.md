@@ -54,6 +54,10 @@ When the sound code changes:
 When the dashboard or keys change, run it live and check that it still fits in
 80 x 24.
 
+When the page or the drawings change, look at it on a phone upright (320 x 568), on
+its side (568 x 320) and on a computer, in light and dark, with the engine whole and
+taken apart.
+
 ## Adding an engine
 
 - Add it at the end of `makeEngines()`, so the other engines keep their numbers.
@@ -68,6 +72,7 @@ When the dashboard or keys change, run it live and check that it still fits in
 
 ## Releasing
 
+Every push to `main` puts the website online, after its tests pass.
 Pushing a `v` tag publishes a release straight away, so only the owner does it.
 
 1. Change the version in `CMakeLists.txt` and in `--version` in `firing-order.cpp`.
