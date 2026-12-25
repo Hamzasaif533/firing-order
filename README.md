@@ -14,6 +14,8 @@ This is a version of [Firing Order by Meenic](https://github.com/Meenic/firing-o
 
 Press **Start**, then hold **Gas**. The engine leans when you give it gas, dips when you brake, and kicks when you change gear. Drag the drawing to look around it.
 
+The pistons, crankshaft and valves move in exact proportion to the revs, slowed 40 times so you can follow them. **More** has a switch for real speed.
+
 **More** holds the rest: launch control, automatic gearbox, self-drive, microphone positions, a tunnel, flybys, recording, more readouts and the list of keys.
 
 ![The More panel, with driving and sound options, readouts and keys](media/more.png)
